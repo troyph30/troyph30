@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>My Arabic Animals Book - كِتَابُ الحَيَوَانَات</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Fredoka One',cursive;background:#B0BEC5;padding:16px 0}
+.page{width:794px;min-height:1123px;margin:0 auto 18px auto;background:#fff;padding:28px 32px;page-break-after:always;break-after:page;position:relative;overflow:hidden}
+@media print{body{background:#fff;padding:0}.page{margin:0;box-shadow:none;width:100%;padding:22px 28px}}
+.ar{font-family:'Noto Naskh Arabic','Traditional Arabic',serif;direction:rtl;unicode-bidi:embed}
+
+/* ── LESSON PAGE ── */
+.hdr{display:flex;align-items:center;justify-content:space-between;border-radius:20px;padding:10px 18px;margin-bottom:14px}
+.badge{font-size:13px;font-weight:700;background:rgba(255,255,255,.55);padding:4px 14px;border-radius:30px}
+.mascot-text{font-size:15px;font-style:italic}
+.top-row{display:flex;gap:14px;margin-bottom:13px;align-items:stretch}
+.illus-box{width:185px;min-height:200px;border-radius:20px;border:4px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;padding:10px;gap:8px}
+.word-box{flex:1;border-radius:20px;border:4px solid;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.big-word{font-size:66px;font-weight:700;line-height:1.1;text-align:center;display:block;letter-spacing:1px}
+.chips{display:flex;justify-content:space-between;gap:6px}
+.chip{flex:1;background:rgba(255,255,255,.6);border-radius:12px;padding:6px 6px;text-align:center;border:1px solid rgba(0,0,0,.09)}
+.clabel{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#888;display:block;margin-bottom:2px}
+.cval{font-size:13px;font-weight:700;display:block;line-height:1.2}
+.cval.ar{font-size:17px}
+.sent-box{border-radius:16px;border:4px solid;padding:11px 18px;margin-bottom:13px;text-align:center}
+.sent-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#999;margin-bottom:5px}
+.sent-ar{font-size:27px;font-weight:600;line-height:1.5;display:block;text-align:center}
+.sent-en{font-size:12px;color:#666;font-style:italic;margin-top:3px;font-family:'Nunito',sans-serif}
+.three-col{display:flex;gap:10px;margin-bottom:13px}
+.tcol{flex:1;border-radius:16px;border:4px solid;padding:10px 10px;text-align:center}
+.tcol-icon{width:32px;height:32px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
+.tcol-title{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:5px}
+.tcol-text{font-size:11.5px;line-height:1.4;font-family:'Nunito',sans-serif}
+.trace-box{border-radius:16px;border:4px solid;padding:12px 18px;margin-bottom:10px}
+.trace-lbl{font-size:10px;text-align:center;color:#BBB;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.trace-row{display:flex;justify-content:space-around;align-items:center;gap:30px}
+.trace-word{font-size:42px;font-weight:700;color:#DCDCDC;border-bottom:2px dashed #C8C8C8;padding:2px 22px 6px 22px;text-align:center;min-width:140px;line-height:1.5;font-family:'Noto Naskh Arabic',serif;direction:rtl}
+.pfooter{text-align:center;font-size:9px;color:#CCC;margin-top:6px}
+
+/* ── COVER ── */
+.cover-wrap{background:linear-gradient(145deg,#FFF9E3 0%,#E0F2F1 45%,#E1F5FE 100%);border:6px solid #90CAF9;border-radius:22px;min-height:1067px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 30px;gap:14px}
+.cover-title{font-size:46px;color:#1565C0;text-shadow:2px 3px 0 #BBDEFB;line-height:1.15}
+.cover-ar{font-size:50px;color:#00796B;text-shadow:1px 2px 0 #B2DFDB}
+.cover-sub{font-size:15px;color:#777;font-family:'Nunito',sans-serif}
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:610px;width:100%}
+.ccard{background:#fff;border-radius:14px;padding:8px 5px;text-align:center;border:3px solid}
+.ccard-ar{font-size:24px;font-weight:700}
+.ccard-en{font-size:10px;color:#888;margin-top:2px}
+.cover-tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ctag{padding:7px 18px;border-radius:30px;font-size:13px;font-weight:700}
+
+/* ── WORD SEARCH ── */
+.ws-hdr{text-align:center;background:linear-gradient(135deg,#E1F5FE,#B3E5FC);border-radius:18px;padding:14px;margin-bottom:16px;border:4px solid #0277BD}
+.ws-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;border:3px solid #0277BD;border-radius:10px;padding:4px;max-width:580px;margin:0 auto}
+.wsc{width:54px;height:50px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#1565C0;background:#F5F5F5;border-radius:6px}
+.ws-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.ws-pill{background:#E3F2FD;border:2px solid #1565C0;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700;color:#1565C0}
+
+/* ── MATCHING GAME ── */
+.mg-hdr{text-align:center;background:linear-gradient(135deg,#F3E5F5,#CE93D8);border-radius:18px;padding:14px;margin-bottom:16px;border:4px solid #7B1FA2}
+.mg-cols{display:flex;gap:30px}
+.mg-col{flex:1}
+.mg-item{background:#F3E5F5;border:3px solid #CE93D8;border-radius:14px;padding:9px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.mg-num{width:28px;height:28px;border-radius:50%;background:#7B1FA2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.mg-let{width:28px;height:28px;border-radius:50%;background:#E91E63;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.mg-text{font-size:14px}
+.mg-text.ar{font-size:20px}
+.mg-answer{margin-top:12px;background:#EDE7F6;border-radius:12px;padding:10px 14px;font-size:11.5px;font-family:'Nunito',sans-serif;line-height:1.7;color:#4A148C}
+
+/* ── CERTIFICATE ── */
+.cert{border:10px double #FFD700;border-radius:22px;min-height:1000px;background:linear-gradient(135deg,#FFFDE7,#E8F5E9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 36px;gap:16px}
+.cert-title{font-size:36px;color:#E65100;text-shadow:2px 2px 0 #FFE0B2}
+.cert-line{width:380px;height:3px;background:linear-gradient(90deg,#FFD700,#FFA000,#FFD700);border-radius:2px}
+.cert-badges{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.cert-badge{width:82px;height:82px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;border:4px solid;padding:8px;gap:2px}
+.cert-badge-ar{font-size:22px;font-weight:700}
+.cert-badge-en{font-size:9px;color:#666}
+
+/* ── MARKETING ── */
+.mkt-hdr{background:linear-gradient(135deg,#1A237E,#283593);color:#fff;border-radius:14px;padding:18px;text-align:center;margin-bottom:16px}
+.mkt-sec{background:#F5F5F5;border-left:6px solid;border-radius:0 12px 12px 0;padding:12px 16px;margin-bottom:12px}
+.mkt-sec h3{font-size:15px;margin-bottom:7px}
+.mkt-sec p,.mkt-sec li{font-size:12px;line-height:1.6;font-family:'Nunito',sans-serif}
+.mkt-sec ul{padding-left:16px}
+.tag-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tpill{background:#E8EAF6;border:2px solid #3949AB;color:#1A237E;padding:3px 11px;border-radius:20px;font-size:11px;font-weight:700}
+
+/* ── REF TABLE ── */
+.ref-hdr{background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border-radius:18px;padding:14px;margin-bottom:16px;text-align:center;border:4px solid #388E3C}
+.rtable{width:100%;border-collapse:collapse}
+.rtable th{background:#E8F5E9;padding:7px 10px;font-size:11px;text-align:left;border:1px solid #C8E6C9}
+.rtable td{padding:6px 10px;font-size:12px;border:1px solid #E0E0E0}
+.rtable tr:nth-child(even) td{background:#F5F5F5}
+.rtable td.ar{font-size:20px;text-align:right}
+
+/* ── PARENT GUIDE ── */
+.pg-hdr{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border-radius:18px;padding:14px;margin-bottom:16px;text-align:center;border:4px solid #E65100}
+.pg-step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.pg-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff}
+.pg-step-text{font-size:13px;line-height:1.6;font-family:'Nunito',sans-serif}
+.pg-step-text b{font-family:'Fredoka One',cursive;font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     PAGE 1 — COVER
+════════════════════════════════════════ -->
+<div class="page">
+<div class="cover-wrap">
+
+  <svg width="110" height="110" viewBox="0 0 110 110">
+    <polygon points="55,5 65,40 102,40 72,62 83,98 55,76 27,98 38,62 8,40 45,40" fill="#FFD700" stroke="#FFA000" stroke-width="2"/>
+    <circle cx="55" cy="55" r="22" fill="#FFF9E3"/>
+    <text x="55" y="64" text-anchor="middle" font-family="Noto Naskh Arabic,serif" font-size="26" fill="#E65100" font-weight="700">ح</text>
+  </svg>
+
+  <div class="cover-title">My Arabic Animals Book</div>
+  <div class="ar cover-ar">كِتَابُ الحَيَوَانَات</div>
+  <div class="cover-sub">Learn 12 Amazing Animals in Arabic — Read it. Trace it. Love it!</div>
+
+  <div class="cover-grid">
+    <div class="ccard" style="border-color:#FF8C42"><div class="ar ccard-ar" style="color:#FF8C42">قِطَّة</div><div class="ccard-en">Cat</div></div>
+    <div class="ccard" style="border-color:#FFA000"><div class="ar ccard-ar" style="color:#FFA000">أَسَد</div><div class="ccard-en">Lion</div></div>
+    <div class="ccard" style="border-color:#607D8B"><div class="ar ccard-ar" style="color:#607D8B">فِيل</div><div class="ccard-en">Elephant</div></div>
+    <div class="ccard" style="border-color:#E91E63"><div class="ar ccard-ar" style="color:#E91E63">أَرْنَب</div><div class="ccard-en">Rabbit</div></div>
+    <div class="ccard" style="border-color:#1565C0"><div class="ar ccard-ar" style="color:#1565C0">سَمَكَة</div><div class="ccard-en">Fish</div></div>
+    <div class="ccard" style="border-color:#EF6C00"><div class="ar ccard-ar" style="color:#EF6C00">عُصْفُور</div><div class="ccard-en">Bird</div></div>
+    <div class="ccard" style="border-color:#6D4C41"><div class="ar ccard-ar" style="color:#6D4C41">حِصَان</div><div class="ccard-en">Horse</div></div>
+    <div class="ccard" style="border-color:#9C27B0"><div class="ar ccard-ar" style="color:#9C27B0">فَرَاشَة</div><div class="ccard-en">Butterfly</div></div>
+    <div class="ccard" style="border-color:#8D6E63"><div class="ar ccard-ar" style="color:#8D6E63">جَمَل</div><div class="ccard-en">Camel</div></div>
+    <div class="ccard" style="border-color:#F9A825"><div class="ar ccard-ar" style="color:#F9A825">نَحْلَة</div><div class="ccard-en">Bee</div></div>
+    <div class="ccard" style="border-color:#4CAF50"><div class="ar ccard-ar" style="color:#4CAF50">خَرُوف</div><div class="ccard-en">Sheep</div></div>
+    <div class="ccard" style="border-color:#00897B"><div class="ar ccard-ar" style="color:#00897B">طَاوُوس</div><div class="ccard-en">Peacock</div></div>
+  </div>
+
+  <div class="cover-tags">
+    <div class="ctag" style="background:#E1F5FE;color:#1565C0">Ages 4-8</div>
+    <div class="ctag" style="background:#E8F5E9;color:#2E7D32">20 Pages</div>
+    <div class="ctag" style="background:#FFF3E0;color:#E65100">Islamic Values</div>
+    <div class="ctag" style="background:#F3E5F5;color:#7B1FA2">Full Tashkeel</div>
+  </div>
+
+  <svg width="320" height="22" viewBox="0 0 320 22">
+    <circle cx="10" cy="11" r="8" fill="#FFD700"/><circle cx="40" cy="11" r="8" fill="#4CAF50"/>
+    <circle cx="70" cy="11" r="8" fill="#E91E63"/><circle cx="100" cy="11" r="8" fill="#1565C0"/>
+    <circle cx="130" cy="11" r="8" fill="#FF8C42"/><circle cx="160" cy="11" r="8" fill="#9C27B0"/>
+    <circle cx="190" cy="11" r="8" fill="#00897B"/><circle cx="220" cy="11" r="8" fill="#F9A825"/>
+    <circle cx="250" cy="11" r="8" fill="#607D8B"/><circle cx="280" cy="11" r="8" fill="#EF6C00"/>
+    <circle cx="310" cy="11" r="8" fill="#E91E63"/>
+  </svg>
+
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 2 — CAT (قِطَّة)
+════════════════════════════════════════ -->
+<div class="page" style="background:#FFF9E3">
+<div class="hdr" style="background:linear-gradient(135deg,#FF8C42,#FF6B35);color:#fff">
+  <div class="badge">Animal 1 of 12</div>
+  <div class="mascot-text">Friendly purring cat</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#FFF3E0;border-color:#FF8C42">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <polygon points="28,50 20,20 45,40" fill="#FF8C42"/>
+      <polygon points="102,50 110,20 85,40" fill="#FF8C42"/>
+      <polygon points="31,50 23,24 42,42" fill="#FFB6C1"/>
+      <polygon points="99,50 107,24 88,42" fill="#FFB6C1"/>
+      <circle cx="65" cy="78" r="42" fill="#FF8C42"/>
+      <ellipse cx="50" cy="72" rx="7" ry="8" fill="#43A047"/>
+      <ellipse cx="80" cy="72" rx="7" ry="8" fill="#43A047"/>
+      <ellipse cx="50" cy="72" rx="3" ry="6" fill="#111"/>
+      <ellipse cx="80" cy="72" rx="3" ry="6" fill="#111"/>
+      <polygon points="65,82 60,88 70,88" fill="#E91E63"/>
+      <path d="M60,88 Q65,94 70,88" fill="none" stroke="#6D4C41" stroke-width="2"/>
+      <line x1="15" y1="77" x2="56" y2="80" stroke="#6D4C41" stroke-width="1.5"/>
+      <line x1="74" y1="80" x2="115" y2="77" stroke="#6D4C41" stroke-width="1.5"/>
+      <line x1="15" y1="84" x2="56" y2="84" stroke="#6D4C41" stroke-width="1.5"/>
+      <line x1="74" y1="84" x2="115" y2="84" stroke="#6D4C41" stroke-width="1.5"/>
+    </svg>
+    <div style="font-size:11px;color:#E65100;font-weight:700;text-align:center">CAT</div>
+  </div>
+  <div class="word-box" style="background:#FFF3E0;border-color:#FF8C42">
+    <div class="ar big-word" style="color:#E65100">قِطَّة</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Qitta</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Cat</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">قِطَط</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#FFF3E0;border-color:#FF8C42">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#E65100">القِطَّةُ تَلْعَبُ وَتَقْفِزُ</div>
+  <div class="sent-en">"The cat plays and jumps"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#FFF3E0;border-color:#FF8C42">
+    <div class="tcol-icon" style="background:#FF8C42">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="tcol-title" style="color:#E65100">Super Action</div>
+    <div class="tcol-text">Stretch and meow like a cat — do it 3 times now!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50">
+      <svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg>
+    </div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Cats can jump 6 times their own body length — amazing!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M9 6 L9 10 L11 12" stroke="#fff" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+    </div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Prophet Muhammad loved cats — be kind to them always!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#FFF3E0;border-color:#FF8C42">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">قِطَّة</div>
+    <div class="ar trace-word">قِطَّة</div>
+    <div class="ar trace-word">قِطَّة</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 2 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 3 — LION (أَسَد)
+════════════════════════════════════════ -->
+<div class="page" style="background:#FFFDE7">
+<div class="hdr" style="background:linear-gradient(135deg,#FFA000,#FF6F00);color:#fff">
+  <div class="badge">Animal 2 of 12</div>
+  <div class="mascot-text">Brave roaring lion</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#FFF8E1;border-color:#FFA000">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <circle cx="65" cy="68" r="48" fill="#FF8F00"/>
+      <circle cx="65" cy="68" r="36" fill="#FFD54F"/>
+      <circle cx="65" cy="70" r="28" fill="#FFCC02"/>
+      <polygon points="40,28 35,14 48,24" fill="#FF8F00"/>
+      <polygon points="90,28 95,14 82,24" fill="#FF8F00"/>
+      <ellipse cx="52" cy="64" rx="6" ry="6" fill="#4E342E"/>
+      <ellipse cx="78" cy="64" rx="6" ry="6" fill="#4E342E"/>
+      <circle cx="52" cy="64" r="3" fill="#111"/>
+      <circle cx="78" cy="64" r="3" fill="#111"/>
+      <ellipse cx="65" cy="76" rx="9" ry="6" fill="#E91E63"/>
+      <path d="M56,82 Q65,90 74,82" fill="none" stroke="#6D4C41" stroke-width="2.5"/>
+      <line x1="30" y1="74" x2="54" y2="77" stroke="#6D4C41" stroke-width="1.5"/>
+      <line x1="76" y1="77" x2="100" y2="74" stroke="#6D4C41" stroke-width="1.5"/>
+      <line x1="30" y1="80" x2="54" y2="80" stroke="#6D4C41" stroke-width="1.5"/>
+      <line x1="76" y1="80" x2="100" y2="80" stroke="#6D4C41" stroke-width="1.5"/>
+    </svg>
+    <div style="font-size:11px;color:#E65100;font-weight:700;text-align:center">LION</div>
+  </div>
+  <div class="word-box" style="background:#FFF8E1;border-color:#FFA000">
+    <div class="ar big-word" style="color:#E65100">أَسَد</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Asad</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Lion</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">أُسُود</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#FFF8E1;border-color:#FFA000">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#E65100">الأَسَدُ مَلِكُ الغَابَة</div>
+  <div class="sent-en">"The lion is king of the jungle"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#FFF8E1;border-color:#FFA000">
+    <div class="tcol-icon" style="background:#FFA000"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#E65100">Super Action</div>
+    <div class="tcol-text">Stand tall and ROAR like a lion 3 times — be brave!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">A lion's roar can be heard 8 km away — it's huge!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Be brave and strong for the sake of Allah — like a lion!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#FFF8E1;border-color:#FFA000">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">أَسَد</div>
+    <div class="ar trace-word">أَسَد</div>
+    <div class="ar trace-word">أَسَد</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 3 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 4 — ELEPHANT (فِيل)
+════════════════════════════════════════ -->
+<div class="page" style="background:#ECEFF1">
+<div class="hdr" style="background:linear-gradient(135deg,#607D8B,#37474F);color:#fff">
+  <div class="badge">Animal 3 of 12</div>
+  <div class="mascot-text">Big gentle elephant</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#E8EAED;border-color:#607D8B">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="68" cy="85" rx="40" ry="32" fill="#90A4AE"/>
+      <ellipse cx="38" cy="70" rx="20" ry="24" fill="#90A4AE"/>
+      <circle cx="50" cy="52" r="28" fill="#90A4AE"/>
+      <ellipse cx="30" cy="42" rx="14" ry="18" fill="#90A4AE"/>
+      <ellipse cx="33" cy="42" rx="11" ry="14" fill="#B0BEC5"/>
+      <path d="M36,78 Q26,90 22,100 Q20,108 28,108 Q34,108 34,100" fill="none" stroke="#78909C" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="44" cy="48" r="5" fill="#37474F"/>
+      <circle cx="44" cy="48" r="2.5" fill="#fff"/>
+      <ellipse cx="58" cy="74" rx="8" ry="10" fill="#B0BEC5"/>
+      <ellipse cx="80" cy="100" rx="8" ry="10" fill="#B0BEC5"/>
+      <ellipse cx="58" cy="100" rx="8" ry="10" fill="#B0BEC5"/>
+      <ellipse cx="80" cy="74" rx="8" ry="10" fill="#B0BEC5"/>
+    </svg>
+    <div style="font-size:11px;color:#37474F;font-weight:700;text-align:center">ELEPHANT</div>
+  </div>
+  <div class="word-box" style="background:#E8EAED;border-color:#607D8B">
+    <div class="ar big-word" style="color:#37474F">فِيل</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Feel</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Elephant</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">أَفْيَال</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#E8EAED;border-color:#607D8B">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#37474F">الفِيلُ كَبِيرٌ وَقَوِيٌّ</div>
+  <div class="sent-en">"The elephant is big and strong"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#E8EAED;border-color:#607D8B">
+    <div class="tcol-icon" style="background:#607D8B"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#37474F">Super Action</div>
+    <div class="tcol-text">Swing your arm like a trunk and walk slowly like an elephant!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Elephants remember places and paths for over 50 years!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Allah mentioned elephants in Surah Al-Feel — read it!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#E8EAED;border-color:#607D8B">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">فِيل</div>
+    <div class="ar trace-word">فِيل</div>
+    <div class="ar trace-word">فِيل</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 4 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 5 — RABBIT (أَرْنَب)
+════════════════════════════════════════ -->
+<div class="page" style="background:#FCE4EC">
+<div class="hdr" style="background:linear-gradient(135deg,#E91E63,#AD1457);color:#fff">
+  <div class="badge">Animal 4 of 12</div>
+  <div class="mascot-text">Happy jumping rabbit</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#FCE4EC;border-color:#E91E63">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="45" cy="35" rx="12" ry="28" fill="#F8BBD9"/>
+      <ellipse cx="85" cy="35" rx="12" ry="28" fill="#F8BBD9"/>
+      <ellipse cx="46" cy="35" rx="8" ry="22" fill="#F48FB1"/>
+      <ellipse cx="84" cy="35" rx="8" ry="22" fill="#F48FB1"/>
+      <circle cx="65" cy="78" r="36" fill="#F8BBD9"/>
+      <circle cx="52" cy="70" r="7" fill="#F48FB1"/>
+      <circle cx="78" cy="70" r="7" fill="#F48FB1"/>
+      <circle cx="52" cy="70" r="3.5" fill="#111"/>
+      <circle cx="78" cy="70" r="3.5" fill="#111"/>
+      <circle cx="65" cy="82" r="5" fill="#E91E63"/>
+      <path d="M60,87 Q65,93 70,87" fill="none" stroke="#AD1457" stroke-width="2"/>
+    </svg>
+    <div style="font-size:11px;color:#AD1457;font-weight:700;text-align:center">RABBIT</div>
+  </div>
+  <div class="word-box" style="background:#FCE4EC;border-color:#E91E63">
+    <div class="ar big-word" style="color:#AD1457">أَرْنَب</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Arnab</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Rabbit</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">أَرَانِب</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#FCE4EC;border-color:#E91E63">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#AD1457">الأَرْنَبُ يَقْفِزُ بِسُرْعَة</div>
+  <div class="sent-en">"The rabbit jumps very fast"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#FCE4EC;border-color:#E91E63">
+    <div class="tcol-icon" style="background:#E91E63"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#AD1457">Super Action</div>
+    <div class="tcol-text">Jump 5 times like a happy rabbit — hop hop hop!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Rabbits have 360-degree vision — they see all around!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Be gentle with all small creatures Allah has created!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#FCE4EC;border-color:#E91E63">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">أَرْنَب</div>
+    <div class="ar trace-word">أَرْنَب</div>
+    <div class="ar trace-word">أَرْنَب</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 5 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 6 — FISH (سَمَكَة)
+════════════════════════════════════════ -->
+<div class="page" style="background:#E1F5FE">
+<div class="hdr" style="background:linear-gradient(135deg,#0277BD,#01579B);color:#fff">
+  <div class="badge">Animal 5 of 12</div>
+  <div class="mascot-text">Shiny swimming fish</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#E1F5FE;border-color:#0277BD">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="58" cy="65" rx="42" ry="28" fill="#29B6F6"/>
+      <polygon points="110,65 124,45 124,85" fill="#0288D1"/>
+      <ellipse cx="55" cy="65" rx="38" ry="24" fill="#4FC3F7"/>
+      <path d="M30,55 Q50,65 30,75" fill="#29B6F6" stroke="#0288D1" stroke-width="1"/>
+      <path d="M40,50 Q60,65 40,80" fill="none" stroke="#0288D1" stroke-width="1"/>
+      <path d="M50,47 Q70,65 50,83" fill="none" stroke="#0288D1" stroke-width="1"/>
+      <path d="M60,46 Q80,65 60,84" fill="none" stroke="#0288D1" stroke-width="1"/>
+      <circle cx="28" cy="58" r="7" fill="#fff"/>
+      <circle cx="28" cy="58" r="4" fill="#1565C0"/>
+      <circle cx="26" cy="56" r="1.5" fill="#fff"/>
+      <ellipse cx="58" cy="45" rx="18" ry="5" fill="#0288D1" opacity="0.6"/>
+    </svg>
+    <div style="font-size:11px;color:#01579B;font-weight:700;text-align:center">FISH</div>
+  </div>
+  <div class="word-box" style="background:#E1F5FE;border-color:#0277BD">
+    <div class="ar big-word" style="color:#01579B">سَمَكَة</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Samaka</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Fish</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">أَسْمَاك</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#E1F5FE;border-color:#0277BD">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#01579B">السَّمَكَةُ تَسْبَحُ فِي البَحْر</div>
+  <div class="sent-en">"The fish swims in the sea"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#E1F5FE;border-color:#0277BD">
+    <div class="tcol-icon" style="background:#0277BD"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#01579B">Super Action</div>
+    <div class="tcol-text">Move your arms like fish fins and swim around the room!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Fish sleep with eyes open — they have no eyelids at all!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Prophet Yunus was safe inside a big fish — SubhanAllah!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#E1F5FE;border-color:#0277BD">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">سَمَكَة</div>
+    <div class="ar trace-word">سَمَكَة</div>
+    <div class="ar trace-word">سَمَكَة</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 6 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 7 — BIRD (عُصْفُور)
+════════════════════════════════════════ -->
+<div class="page" style="background:#FBE9E7">
+<div class="hdr" style="background:linear-gradient(135deg,#EF6C00,#BF360C);color:#fff">
+  <div class="badge">Animal 6 of 12</div>
+  <div class="mascot-text">Sweet singing bird</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#FBE9E7;border-color:#EF6C00">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="65" cy="76" rx="36" ry="28" fill="#FFB300"/>
+      <ellipse cx="65" cy="72" rx="28" ry="22" fill="#FFD54F"/>
+      <ellipse cx="92" cy="60" rx="18" ry="12" fill="#FFB300" transform="rotate(-30 92 60)"/>
+      <polygon points="30,72 18,66 30,80" fill="#EF6C00"/>
+      <circle cx="52" cy="66" r="7" fill="#fff"/>
+      <circle cx="52" cy="66" r="4" fill="#1A1A1A"/>
+      <circle cx="50" cy="64" r="1.5" fill="#fff"/>
+      <ellipse cx="65" cy="98" rx="12" ry="6" fill="#EF6C00"/>
+      <rect x="58" y="100" width="4" height="14" rx="2" fill="#EF6C00"/>
+      <rect x="66" y="100" width="4" height="14" rx="2" fill="#EF6C00"/>
+    </svg>
+    <div style="font-size:11px;color:#BF360C;font-weight:700;text-align:center">BIRD</div>
+  </div>
+  <div class="word-box" style="background:#FBE9E7;border-color:#EF6C00">
+    <div class="ar big-word" style="color:#BF360C">عُصْفُور</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Usfoor</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Bird</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:15px">عَصَافِير</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#FBE9E7;border-color:#EF6C00">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#BF360C">العُصْفُورُ يُغَنِّي كُلَّ صَبَاح</div>
+  <div class="sent-en">"The bird sings every morning"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#FBE9E7;border-color:#EF6C00">
+    <div class="tcol-icon" style="background:#EF6C00"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#BF360C">Super Action</div>
+    <div class="tcol-text">Flap your arms like wings and fly around the room!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Some birds migrate 12,000 km — using the sun as compass!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Birds do tasbeeh — they praise Allah every single day!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#FBE9E7;border-color:#EF6C00">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">عُصْفُور</div>
+    <div class="ar trace-word">عُصْفُور</div>
+    <div class="ar trace-word">عُصْفُور</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 7 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 8 — HORSE (حِصَان)
+════════════════════════════════════════ -->
+<div class="page" style="background:#EFEBE9">
+<div class="hdr" style="background:linear-gradient(135deg,#6D4C41,#3E2723);color:#fff">
+  <div class="badge">Animal 7 of 12</div>
+  <div class="mascot-text">Fast galloping horse</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#E8DDD8;border-color:#6D4C41">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="72" cy="88" rx="40" ry="26" fill="#8D6E63"/>
+      <rect x="36" y="54" width="18" height="44" rx="9" fill="#8D6E63" transform="rotate(-8 36 54)"/>
+      <ellipse cx="28" cy="46" rx="18" ry="13" fill="#8D6E63" transform="rotate(-18 28 46)"/>
+      <path d="M40,36 Q33,52 38,68" stroke="#5D4037" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M47,33 Q40,49 45,65" stroke="#5D4037" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="20" cy="42" r="4" fill="#fff"/>
+      <circle cx="20" cy="42" r="2" fill="#1A1A1A"/>
+      <ellipse cx="13" cy="50" rx="3" ry="2" fill="#5D4037"/>
+      <rect x="54" y="110" width="8" height="16" rx="4" fill="#6D4C41"/>
+      <rect x="68" y="110" width="8" height="16" rx="4" fill="#6D4C41"/>
+      <rect x="84" y="110" width="8" height="16" rx="4" fill="#6D4C41"/>
+      <rect x="98" y="110" width="8" height="16" rx="4" fill="#6D4C41"/>
+      <path d="M110,82 Q120,92 114,106" stroke="#5D4037" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div style="font-size:11px;color:#3E2723;font-weight:700;text-align:center">HORSE</div>
+  </div>
+  <div class="word-box" style="background:#E8DDD8;border-color:#6D4C41">
+    <div class="ar big-word" style="color:#3E2723">حِصَان</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Hisaan</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Horse</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">خُيُول</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#E8DDD8;border-color:#6D4C41">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#3E2723">الحِصَانُ يَجْرِي بِسُرْعَة</div>
+  <div class="sent-en">"The horse runs very fast"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#E8DDD8;border-color:#6D4C41">
+    <div class="tcol-icon" style="background:#6D4C41"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#3E2723">Super Action</div>
+    <div class="tcol-text">Gallop around the room like a fast horse — go!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Horses can sleep while standing up — it is true!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Muslim warriors rode horses bravely for the sake of Allah!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#E8DDD8;border-color:#6D4C41">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">حِصَان</div>
+    <div class="ar trace-word">حِصَان</div>
+    <div class="ar trace-word">حِصَان</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 8 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 9 — BUTTERFLY (فَرَاشَة)
+════════════════════════════════════════ -->
+<div class="page" style="background:#F3E5F5">
+<div class="hdr" style="background:linear-gradient(135deg,#9C27B0,#4A148C);color:#fff">
+  <div class="badge">Animal 8 of 12</div>
+  <div class="mascot-text">Colorful dancing butterfly</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#EDE7F6;border-color:#9C27B0">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="38" cy="46" rx="28" ry="22" fill="#CE93D8" transform="rotate(-20 38 46)"/>
+      <ellipse cx="92" cy="46" rx="28" ry="22" fill="#CE93D8" transform="rotate(20 92 46)"/>
+      <ellipse cx="40" cy="82" rx="22" ry="18" fill="#F48FB1" transform="rotate(15 40 82)"/>
+      <ellipse cx="90" cy="82" rx="22" ry="18" fill="#F48FB1" transform="rotate(-15 90 82)"/>
+      <circle cx="38" cy="46" r="9" fill="#E040FB" opacity="0.55"/>
+      <circle cx="92" cy="46" r="9" fill="#E040FB" opacity="0.55"/>
+      <circle cx="42" cy="82" r="7" fill="#FF80AB" opacity="0.55"/>
+      <circle cx="88" cy="82" r="7" fill="#FF80AB" opacity="0.55"/>
+      <ellipse cx="65" cy="66" rx="5" ry="24" fill="#6A1B9A"/>
+      <line x1="65" y1="44" x2="50" y2="24" stroke="#6A1B9A" stroke-width="2"/>
+      <line x1="65" y1="44" x2="80" y2="24" stroke="#6A1B9A" stroke-width="2"/>
+      <circle cx="50" cy="24" r="5" fill="#CE93D8"/>
+      <circle cx="80" cy="24" r="5" fill="#CE93D8"/>
+    </svg>
+    <div style="font-size:11px;color:#4A148C;font-weight:700;text-align:center">BUTTERFLY</div>
+  </div>
+  <div class="word-box" style="background:#EDE7F6;border-color:#9C27B0">
+    <div class="ar big-word" style="color:#4A148C">فَرَاشَة</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Faraasha</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Butterfly</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:15px">فَرَاشَات</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#EDE7F6;border-color:#9C27B0">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#4A148C">الفَرَاشَةُ أَلْوَانُهَا جَمِيلَة</div>
+  <div class="sent-en">"The butterfly has beautiful colors"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#EDE7F6;border-color:#9C27B0">
+    <div class="tcol-icon" style="background:#9C27B0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#4A148C">Super Action</div>
+    <div class="tcol-text">Spin around with arms wide open like butterfly wings!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Butterflies taste their food with their tiny feet!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Say SubhanAllah — Allah makes the most beautiful things!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#EDE7F6;border-color:#9C27B0">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">فَرَاشَة</div>
+    <div class="ar trace-word">فَرَاشَة</div>
+    <div class="ar trace-word">فَرَاشَة</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 9 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 10 — CAMEL (جَمَل)
+════════════════════════════════════════ -->
+<div class="page" style="background:#FFF8E1">
+<div class="hdr" style="background:linear-gradient(135deg,#8D6E63,#5D4037);color:#fff">
+  <div class="badge">Animal 9 of 12</div>
+  <div class="mascot-text">Strong desert camel</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#F5EEE8;border-color:#8D6E63">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="72" cy="92" rx="42" ry="25" fill="#BCAAA4"/>
+      <ellipse cx="60" cy="68" rx="22" ry="18" fill="#BCAAA4"/>
+      <rect x="30" y="56" width="16" height="44" rx="8" fill="#BCAAA4"/>
+      <ellipse cx="22" cy="52" rx="16" ry="12" fill="#BCAAA4"/>
+      <ellipse cx="10" cy="56" rx="8" ry="5" fill="#A1887F"/>
+      <circle cx="20" cy="47" r="3.5" fill="#4E342E"/>
+      <circle cx="20" cy="47" r="1.5" fill="#fff"/>
+      <ellipse cx="28" cy="42" rx="4" ry="7" fill="#BCAAA4"/>
+      <rect x="50" y="113" width="8" height="14" rx="4" fill="#A1887F"/>
+      <rect x="64" y="113" width="8" height="14" rx="4" fill="#A1887F"/>
+      <rect x="82" y="113" width="8" height="14" rx="4" fill="#A1887F"/>
+      <rect x="96" y="113" width="8" height="14" rx="4" fill="#A1887F"/>
+      <path d="M112,88 Q120,94 116,106" stroke="#8D6E63" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div style="font-size:11px;color:#5D4037;font-weight:700;text-align:center">CAMEL</div>
+  </div>
+  <div class="word-box" style="background:#F5EEE8;border-color:#8D6E63">
+    <div class="ar big-word" style="color:#5D4037">جَمَل</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Jamal</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Camel</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">جِمَال</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#F5EEE8;border-color:#8D6E63">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#5D4037">الجَمَلُ يَعِيشُ فِي الصَّحْرَاء</div>
+  <div class="sent-en">"The camel lives in the desert"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#F5EEE8;border-color:#8D6E63">
+    <div class="tcol-icon" style="background:#8D6E63"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#5D4037">Super Action</div>
+    <div class="tcol-text">Walk slowly with big heavy steps like a desert camel!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">A camel can drink 200 liters of water in 3 minutes!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">The Quran says: look at how the camel was created!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#F5EEE8;border-color:#8D6E63">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">جَمَل</div>
+    <div class="ar trace-word">جَمَل</div>
+    <div class="ar trace-word">جَمَل</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 10 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 11 — BEE (نَحْلَة)
+════════════════════════════════════════ -->
+<div class="page" style="background:#FFFDE7">
+<div class="hdr" style="background:linear-gradient(135deg,#F9A825,#F57F17);color:#fff">
+  <div class="badge">Animal 10 of 12</div>
+  <div class="mascot-text">Busy honey-making bee</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#FFF8E1;border-color:#F9A825">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="42" cy="52" rx="24" ry="14" fill="#B3E5FC" opacity="0.8" transform="rotate(-20 42 52)"/>
+      <ellipse cx="88" cy="52" rx="24" ry="14" fill="#B3E5FC" opacity="0.8" transform="rotate(20 88 52)"/>
+      <ellipse cx="65" cy="78" rx="28" ry="34" fill="#FFD600"/>
+      <rect x="38" y="70" width="54" height="9" rx="5" fill="#1A1A1A" opacity="0.65"/>
+      <rect x="38" y="85" width="54" height="9" rx="5" fill="#1A1A1A" opacity="0.65"/>
+      <rect x="40" y="100" width="50" height="7" rx="4" fill="#1A1A1A" opacity="0.45"/>
+      <circle cx="65" cy="46" r="20" fill="#FFD600"/>
+      <circle cx="55" cy="43" r="5" fill="#1A1A1A"/>
+      <circle cx="75" cy="43" r="5" fill="#1A1A1A"/>
+      <circle cx="54" cy="41" r="2" fill="#fff"/>
+      <circle cx="74" cy="41" r="2" fill="#fff"/>
+      <path d="M57,54 Q65,60 73,54" fill="none" stroke="#8D6E63" stroke-width="2"/>
+      <line x1="58" y1="27" x2="46" y2="12" stroke="#1A1A1A" stroke-width="2"/>
+      <line x1="72" y1="27" x2="84" y2="12" stroke="#1A1A1A" stroke-width="2"/>
+      <circle cx="46" cy="12" r="4" fill="#FFD600"/>
+      <circle cx="84" cy="12" r="4" fill="#FFD600"/>
+    </svg>
+    <div style="font-size:11px;color:#F57F17;font-weight:700;text-align:center">BEE</div>
+  </div>
+  <div class="word-box" style="background:#FFF8E1;border-color:#F9A825">
+    <div class="ar big-word" style="color:#F57F17">نَحْلَة</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Nahla</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Bee</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">نَحْل</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#FFF8E1;border-color:#F9A825">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#F57F17">النَّحْلَةُ تَصْنَعُ العَسَل الحُلْو</div>
+  <div class="sent-en">"The bee makes sweet honey"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#FFF8E1;border-color:#F9A825">
+    <div class="tcol-icon" style="background:#F9A825"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#F57F17">Super Action</div>
+    <div class="tcol-text">Buzz around the room like a busy bee — Bzzzz!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Bees visit 2 million flowers just for one jar of honey!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Allah gave bees their own Surah in the Quran — An-Nahl!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#FFF8E1;border-color:#F9A825">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">نَحْلَة</div>
+    <div class="ar trace-word">نَحْلَة</div>
+    <div class="ar trace-word">نَحْلَة</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 11 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 12 — SHEEP (خَرُوف)
+════════════════════════════════════════ -->
+<div class="page" style="background:#E8F5E9">
+<div class="hdr" style="background:linear-gradient(135deg,#388E3C,#1B5E20);color:#fff">
+  <div class="badge">Animal 11 of 12</div>
+  <div class="mascot-text">Fluffy white sheep</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#E8F5E9;border-color:#388E3C">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <circle cx="65" cy="74" r="30" fill="#ECEFF1"/>
+      <circle cx="44" cy="70" r="22" fill="#ECEFF1"/>
+      <circle cx="86" cy="70" r="22" fill="#ECEFF1"/>
+      <circle cx="56" cy="57" r="20" fill="#ECEFF1"/>
+      <circle cx="74" cy="57" r="20" fill="#ECEFF1"/>
+      <circle cx="65" cy="82" r="22" fill="#ECEFF1"/>
+      <circle cx="65" cy="38" r="18" fill="#F5F5F5"/>
+      <ellipse cx="47" cy="42" rx="8" ry="12" fill="#E0E0E0"/>
+      <ellipse cx="83" cy="42" rx="8" ry="12" fill="#E0E0E0"/>
+      <circle cx="57" cy="35" r="4" fill="#37474F"/>
+      <circle cx="73" cy="35" r="4" fill="#37474F"/>
+      <circle cx="56" cy="33" r="1.5" fill="#fff"/>
+      <circle cx="72" cy="33" r="1.5" fill="#fff"/>
+      <ellipse cx="65" cy="46" rx="5" ry="3" fill="#EF9A9A"/>
+      <rect x="48" y="100" width="8" height="20" rx="4" fill="#37474F"/>
+      <rect x="60" y="102" width="8" height="18" rx="4" fill="#37474F"/>
+      <rect x="72" y="102" width="8" height="18" rx="4" fill="#37474F"/>
+      <rect x="84" y="100" width="8" height="20" rx="4" fill="#37474F"/>
+    </svg>
+    <div style="font-size:11px;color:#1B5E20;font-weight:700;text-align:center">SHEEP</div>
+  </div>
+  <div class="word-box" style="background:#E8F5E9;border-color:#388E3C">
+    <div class="ar big-word" style="color:#1B5E20">خَرُوف</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Kharoof</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Sheep</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:16px">أَغْنَام</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#E8F5E9;border-color:#388E3C">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#1B5E20">الخَرُوفُ يَأْكُلُ العُشْبَ الأَخْضَر</div>
+  <div class="sent-en">"The sheep eats the green grass"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#E8F5E9;border-color:#388E3C">
+    <div class="tcol-icon" style="background:#388E3C"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#1B5E20">Super Action</div>
+    <div class="tcol-text">Say BAA like a fluffy sheep — do it 5 times now!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">Sheep have rectangular pupils — they see all around them!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Prophet Muhammad kept sheep — be humble and caring!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#E8F5E9;border-color:#388E3C">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">خَرُوف</div>
+    <div class="ar trace-word">خَرُوف</div>
+    <div class="ar trace-word">خَرُوف</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 12 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 13 — PEACOCK (طَاوُوس)
+════════════════════════════════════════ -->
+<div class="page" style="background:#E0F2F1">
+<div class="hdr" style="background:linear-gradient(135deg,#00897B,#004D40);color:#fff">
+  <div class="badge">Animal 12 of 12</div>
+  <div class="mascot-text">Gorgeous strutting peacock</div>
+</div>
+<div class="top-row">
+  <div class="illus-box" style="background:#E0F2F1;border-color:#00897B">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <ellipse cx="65" cy="62" rx="52" ry="40" fill="#80DEEA"/>
+      <circle cx="30" cy="36" r="8" fill="#004D40"/><circle cx="30" cy="36" r="5" fill="#00BCD4"/><circle cx="30" cy="36" r="2.5" fill="#FFD600"/>
+      <circle cx="55" cy="22" r="8" fill="#004D40"/><circle cx="55" cy="22" r="5" fill="#00BCD4"/><circle cx="55" cy="22" r="2.5" fill="#FFD600"/>
+      <circle cx="80" cy="22" r="8" fill="#004D40"/><circle cx="80" cy="22" r="5" fill="#00BCD4"/><circle cx="80" cy="22" r="2.5" fill="#FFD600"/>
+      <circle cx="105" cy="36" r="8" fill="#004D40"/><circle cx="105" cy="36" r="5" fill="#00BCD4"/><circle cx="105" cy="36" r="2.5" fill="#FFD600"/>
+      <circle cx="18" cy="60" r="7" fill="#004D40"/><circle cx="18" cy="60" r="4" fill="#00BCD4"/>
+      <circle cx="112" cy="60" r="7" fill="#004D40"/><circle cx="112" cy="60" r="4" fill="#00BCD4"/>
+      <ellipse cx="65" cy="88" rx="22" ry="28" fill="#00897B"/>
+      <circle cx="65" cy="60" r="16" fill="#00897B"/>
+      <line x1="56" y1="46" x2="57" y2="60" stroke="#004D40" stroke-width="2"/>
+      <line x1="65" y1="43" x2="65" y2="60" stroke="#004D40" stroke-width="2"/>
+      <line x1="74" y1="46" x2="73" y2="60" stroke="#004D40" stroke-width="2"/>
+      <circle cx="56" cy="45" r="4" fill="#FFD600"/>
+      <circle cx="65" cy="42" r="4" fill="#FFD600"/>
+      <circle cx="74" cy="45" r="4" fill="#FFD600"/>
+      <circle cx="58" cy="58" r="4" fill="#FFD600"/>
+      <circle cx="58" cy="58" r="2" fill="#1A1A1A"/>
+      <circle cx="57" cy="57" r="1" fill="#fff"/>
+      <polygon points="72,62 80,66 72,70" fill="#FFB300"/>
+    </svg>
+    <div style="font-size:11px;color:#004D40;font-weight:700;text-align:center">PEACOCK</div>
+  </div>
+  <div class="word-box" style="background:#E0F2F1;border-color:#00897B">
+    <div class="ar big-word" style="color:#004D40">طَاوُوس</div>
+    <div class="chips">
+      <div class="chip"><span class="clabel">Say it</span><span class="cval">Taawoos</span></div>
+      <div class="chip"><span class="clabel">English</span><span class="cval">Peacock</span></div>
+      <div class="chip"><span class="clabel">Plural</span><span class="cval ar" style="font-size:14px">طَوَاوِيس</span></div>
+    </div>
+  </div>
+</div>
+<div class="sent-box" style="background:#E0F2F1;border-color:#00897B">
+  <div class="sent-lbl">Today's Sentence</div>
+  <div class="ar sent-ar" style="color:#004D40">الطَّاوُوسُ أَجْمَلُ طَائِر</div>
+  <div class="sent-en">"The peacock is the most beautiful bird"</div>
+</div>
+<div class="three-col">
+  <div class="tcol" style="background:#E0F2F1;border-color:#00897B">
+    <div class="tcol-icon" style="background:#00897B"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 L9 16 M4 8 L14 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="tcol-title" style="color:#004D40">Super Action</div>
+    <div class="tcol-text">Open your arms wide like peacock tail feathers — show off!</div>
+  </div>
+  <div class="tcol" style="background:#E8F5E9;border-color:#4CAF50">
+    <div class="tcol-icon" style="background:#4CAF50"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="2" fill="none"/><text x="9" y="13" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">!</text></svg></div>
+    <div class="tcol-title" style="color:#2E7D32">WOW Fact</div>
+    <div class="tcol-text">A peacock's tail can have 200 colorful eye-shaped spots!</div>
+  </div>
+  <div class="tcol" style="background:#E3F2FD;border-color:#1565C0">
+    <div class="tcol-icon" style="background:#1565C0"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2 Q14 5 14 10 Q14 15 9 16 Q4 15 4 10 Q4 5 9 2Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div class="tcol-title" style="color:#1565C0">Islamic Adab</div>
+    <div class="tcol-text">Be grateful to Allah — He creates beauty all around you!</div>
+  </div>
+</div>
+<div class="trace-box" style="background:#E0F2F1;border-color:#00897B">
+  <div class="trace-lbl">Trace the word — 3 times</div>
+  <div class="trace-row">
+    <div class="ar trace-word">طَاوُوس</div>
+    <div class="ar trace-word">طَاوُوس</div>
+    <div class="ar trace-word">طَاوُوس</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 13 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 14 — WORD SEARCH
+════════════════════════════════════════ -->
+<div class="page" style="background:#E3F2FD">
+<div class="ws-hdr">
+  <div style="font-size:28px;font-weight:700;color:#01579B">Word Search Challenge</div>
+  <div style="font-size:14px;color:#0277BD;margin-top:4px;font-family:'Nunito',sans-serif">Find all 10 animal names hidden in the grid below!</div>
+</div>
+<div class="ws-grid-container">
+  <div class="ws-grid">
+    <div class="wsc" style="background:#FFCCBC;color:#BF360C;font-weight:900">C</div><div class="wsc" style="background:#FFCCBC;color:#BF360C;font-weight:900">A</div><div class="wsc" style="background:#FFCCBC;color:#BF360C;font-weight:900">T</div><div class="wsc">M</div><div class="wsc">N</div><div class="wsc">P</div><div class="wsc">Q</div><div class="wsc">R</div><div class="wsc">S</div><div class="wsc">C</div>
+    <div class="wsc">U</div><div class="wsc">V</div><div class="wsc">W</div><div class="wsc">X</div><div class="wsc">Y</div><div class="wsc">Z</div><div class="wsc" style="background:#FFF9C4;color:#F57F17;font-weight:900">B</div><div class="wsc" style="background:#FFF9C4;color:#F57F17;font-weight:900">I</div><div class="wsc" style="background:#FFF9C4;color:#F57F17;font-weight:900">R</div><div class="wsc" style="background:#FFF9C4;color:#F57F17;font-weight:900">D</div>
+    <div class="wsc" style="background:#F1F8E9;color:#33691E;font-weight:900">L</div><div class="wsc" style="background:#F1F8E9;color:#33691E;font-weight:900">I</div><div class="wsc" style="background:#F1F8E9;color:#33691E;font-weight:900">O</div><div class="wsc" style="background:#F1F8E9;color:#33691E;font-weight:900">N</div><div class="wsc">P</div><div class="wsc">Q</div><div class="wsc">R</div><div class="wsc">S</div><div class="wsc">T</div><div class="wsc">U</div>
+    <div class="wsc">V</div><div class="wsc">W</div><div class="wsc">X</div><div class="wsc">Y</div><div class="wsc">Z</div><div class="wsc" style="background:#F3E5F5;color:#6A1B9A;font-weight:900">S</div><div class="wsc" style="background:#F3E5F5;color:#6A1B9A;font-weight:900">H</div><div class="wsc" style="background:#F3E5F5;color:#6A1B9A;font-weight:900">E</div><div class="wsc" style="background:#F3E5F5;color:#6A1B9A;font-weight:900">E</div><div class="wsc" style="background:#F3E5F5;color:#6A1B9A;font-weight:900">P</div>
+    <div class="wsc" style="background:#E1F5FE;color:#01579B;font-weight:900">F</div><div class="wsc" style="background:#E1F5FE;color:#01579B;font-weight:900">I</div><div class="wsc" style="background:#E1F5FE;color:#01579B;font-weight:900">S</div><div class="wsc" style="background:#E1F5FE;color:#01579B;font-weight:900">H</div><div class="wsc">U</div><div class="wsc">V</div><div class="wsc">W</div><div class="wsc">X</div><div class="wsc">Y</div><div class="wsc">Z</div>
+    <div class="wsc">A</div><div class="wsc">B</div><div class="wsc">C</div><div class="wsc" style="background:#FCE4EC;color:#880E4F;font-weight:900">R</div><div class="wsc" style="background:#FCE4EC;color:#880E4F;font-weight:900">A</div><div class="wsc" style="background:#FCE4EC;color:#880E4F;font-weight:900">B</div><div class="wsc" style="background:#FCE4EC;color:#880E4F;font-weight:900">B</div><div class="wsc" style="background:#FCE4EC;color:#880E4F;font-weight:900">I</div><div class="wsc" style="background:#FCE4EC;color:#880E4F;font-weight:900">T</div><div class="wsc" style="background:#FFF8E1;color:#5D4037;font-weight:900">C</div>
+    <div class="wsc" style="background:#EFEBE9;color:#3E2723;font-weight:900">H</div><div class="wsc" style="background:#EFEBE9;color:#3E2723;font-weight:900">O</div><div class="wsc" style="background:#EFEBE9;color:#3E2723;font-weight:900">R</div><div class="wsc" style="background:#EFEBE9;color:#3E2723;font-weight:900">S</div><div class="wsc" style="background:#EFEBE9;color:#3E2723;font-weight:900">E</div><div class="wsc">F</div><div class="wsc">G</div><div class="wsc">J</div><div class="wsc">K</div><div class="wsc" style="background:#FFF8E1;color:#5D4037;font-weight:900">A</div>
+    <div class="wsc">L</div><div class="wsc">M</div><div class="wsc" style="background:#E0F2F1;color:#004D40;font-weight:900">P</div><div class="wsc" style="background:#E0F2F1;color:#004D40;font-weight:900">E</div><div class="wsc" style="background:#E0F2F1;color:#004D40;font-weight:900">A</div><div class="wsc" style="background:#E0F2F1;color:#004D40;font-weight:900">C</div><div class="wsc" style="background:#E0F2F1;color:#004D40;font-weight:900">O</div><div class="wsc" style="background:#E0F2F1;color:#004D40;font-weight:900">C</div><div class="wsc" style="background:#E0F2F1;color:#004D40;font-weight:900">K</div><div class="wsc" style="background:#FFF8E1;color:#5D4037;font-weight:900">M</div>
+    <div class="wsc">N</div><div class="wsc">O</div><div class="wsc">P</div><div class="wsc">Q</div><div class="wsc">R</div><div class="wsc">S</div><div class="wsc">T</div><div class="wsc" style="background:#FFFDE7;color:#F57F17;font-weight:900">B</div><div class="wsc" style="background:#FFFDE7;color:#F57F17;font-weight:900">E</div><div class="wsc" style="background:#FFF8E1;color:#5D4037;font-weight:900">E</div>
+    <div class="wsc">F</div><div class="wsc">G</div><div class="wsc">H</div><div class="wsc">I</div><div class="wsc">J</div><div class="wsc">K</div><div class="wsc">L</div><div class="wsc">M</div><div class="wsc">N</div><div class="wsc" style="background:#FFF8E1;color:#5D4037;font-weight:900">L</div>
+  </div>
+</div>
+<div class="ws-list">
+  <div class="ws-pill" style="background:#FFCCBC;border-color:#BF360C;color:#BF360C">CAT</div>
+  <div class="ws-pill" style="background:#FFF9C4;border-color:#F57F17;color:#F57F17">BIRD</div>
+  <div class="ws-pill" style="background:#F1F8E9;border-color:#33691E;color:#33691E">LION</div>
+  <div class="ws-pill" style="background:#F3E5F5;border-color:#6A1B9A;color:#6A1B9A">SHEEP</div>
+  <div class="ws-pill" style="background:#E1F5FE;border-color:#01579B;color:#01579B">FISH</div>
+  <div class="ws-pill" style="background:#FCE4EC;border-color:#880E4F;color:#880E4F">RABBIT</div>
+  <div class="ws-pill" style="background:#EFEBE9;border-color:#3E2723;color:#3E2723">HORSE</div>
+  <div class="ws-pill" style="background:#E0F2F1;border-color:#004D40;color:#004D40">PEACOCK</div>
+  <div class="ws-pill" style="background:#FFFDE7;border-color:#F57F17;color:#F57F17">BEE</div>
+  <div class="ws-pill" style="background:#FFF8E1;border-color:#5D4037;color:#5D4037">CAMEL (vertical)</div>
+</div>
+<div style="text-align:center;margin-top:12px;font-size:13px;color:#888;font-family:'Nunito',sans-serif">
+  Hint: CAMEL is hidden going DOWN in the last column!
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 14 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 15 — MATCHING GAME
+════════════════════════════════════════ -->
+<div class="page" style="background:#F8F0FF">
+<div class="mg-hdr">
+  <div style="font-size:26px;font-weight:700;color:#4A148C">Match the Arabic Word!</div>
+  <div style="font-size:13px;color:#6A1B9A;margin-top:4px;font-family:'Nunito',sans-serif">Draw a line from the Arabic word to its English meaning.</div>
+</div>
+
+<div style="display:flex;gap:14px;margin-bottom:16px">
+  <div style="flex:1">
+    <div style="font-size:13px;font-weight:700;color:#6A1B9A;text-align:center;margin-bottom:8px;background:#EDE7F6;border-radius:10px;padding:6px">SET 1 — Arabic</div>
+    <div class="mg-item"><div class="mg-num">1</div><div class="ar mg-text" style="font-size:22px;color:#E65100">قِطَّة</div></div>
+    <div class="mg-item"><div class="mg-num">2</div><div class="ar mg-text" style="font-size:22px;color:#E65100">أَسَد</div></div>
+    <div class="mg-item"><div class="mg-num">3</div><div class="ar mg-text" style="font-size:22px;color:#E65100">فِيل</div></div>
+    <div class="mg-item"><div class="mg-num">4</div><div class="ar mg-text" style="font-size:22px;color:#E65100">أَرْنَب</div></div>
+    <div class="mg-item"><div class="mg-num">5</div><div class="ar mg-text" style="font-size:22px;color:#E65100">سَمَكَة</div></div>
+    <div class="mg-item"><div class="mg-num">6</div><div class="ar mg-text" style="font-size:20px;color:#E65100">عُصْفُور</div></div>
+  </div>
+  <div style="flex:1">
+    <div style="font-size:13px;font-weight:700;color:#AD1457;text-align:center;margin-bottom:8px;background:#FCE4EC;border-radius:10px;padding:6px">SET 1 — English</div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">A</div><div class="mg-text">RABBIT</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">B</div><div class="mg-text">LION</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">C</div><div class="mg-text">ELEPHANT</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">D</div><div class="mg-text">BIRD</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">E</div><div class="mg-text">FISH</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">F</div><div class="mg-text">CAT</div></div>
+  </div>
+</div>
+
+<div style="display:flex;gap:14px;margin-bottom:12px">
+  <div style="flex:1">
+    <div style="font-size:13px;font-weight:700;color:#6A1B9A;text-align:center;margin-bottom:8px;background:#EDE7F6;border-radius:10px;padding:6px">SET 2 — Arabic</div>
+    <div class="mg-item"><div class="mg-num">7</div><div class="ar mg-text" style="font-size:22px;color:#E65100">حِصَان</div></div>
+    <div class="mg-item"><div class="mg-num">8</div><div class="ar mg-text" style="font-size:22px;color:#E65100">فَرَاشَة</div></div>
+    <div class="mg-item"><div class="mg-num">9</div><div class="ar mg-text" style="font-size:22px;color:#E65100">جَمَل</div></div>
+    <div class="mg-item"><div class="mg-num">10</div><div class="ar mg-text" style="font-size:22px;color:#E65100">نَحْلَة</div></div>
+    <div class="mg-item"><div class="mg-num">11</div><div class="ar mg-text" style="font-size:22px;color:#E65100">خَرُوف</div></div>
+    <div class="mg-item"><div class="mg-num">12</div><div class="ar mg-text" style="font-size:22px;color:#E65100">طَاوُوس</div></div>
+  </div>
+  <div style="flex:1">
+    <div style="font-size:13px;font-weight:700;color:#AD1457;text-align:center;margin-bottom:8px;background:#FCE4EC;border-radius:10px;padding:6px">SET 2 — English</div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">A</div><div class="mg-text">PEACOCK</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">B</div><div class="mg-text">SHEEP</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">C</div><div class="mg-text">BUTTERFLY</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">D</div><div class="mg-text">BEE</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">E</div><div class="mg-text">HORSE</div></div>
+    <div class="mg-item" style="background:#FCE4EC;border-color:#F48FB1"><div class="mg-let">F</div><div class="mg-text">CAMEL</div></div>
+  </div>
+</div>
+
+<div class="mg-answer">
+  <strong>Answer Key:</strong> Set 1: 1-F, 2-B, 3-C, 4-A, 5-E, 6-D &nbsp;|&nbsp; Set 2: 7-E, 8-C, 9-F, 10-D, 11-B, 12-A
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 15 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 16 — CERTIFICATE
+════════════════════════════════════════ -->
+<div class="page">
+<div class="cert">
+
+  <svg width="80" height="80" viewBox="0 0 80 80">
+    <polygon points="40,4 47,28 74,28 52,44 60,68 40,52 20,68 28,44 6,28 33,28" fill="#FFD700" stroke="#FFA000" stroke-width="2"/>
+    <circle cx="40" cy="40" r="14" fill="#FFF9E3"/>
+    <text x="40" y="46" text-anchor="middle" font-size="16" fill="#E65100" font-weight="bold" font-family="Fredoka One,cursive">1st</text>
+  </svg>
+
+  <div class="cert-title">Super Explorer Certificate</div>
+  <div style="font-size:18px;color:#555;font-family:'Nunito',sans-serif">This is to certify that</div>
+  <div style="font-size:22px;color:#1565C0;font-weight:700;width:400px;border-bottom:3px solid #FFD700;padding-bottom:8px;text-align:center">
+    ________________________________
+  </div>
+  <div style="font-size:16px;color:#555;font-family:'Nunito',sans-serif">has successfully learned <strong>12 Animals in Arabic!</strong></div>
+
+  <div class="cert-badges">
+    <div class="cert-badge" style="background:#FFF3E0;border-color:#FF8C42"><div class="ar cert-badge-ar" style="color:#FF8C42">قِطَّة</div><div class="cert-badge-en">Cat</div></div>
+    <div class="cert-badge" style="background:#FFF8E1;border-color:#FFA000"><div class="ar cert-badge-ar" style="color:#FFA000">أَسَد</div><div class="cert-badge-en">Lion</div></div>
+    <div class="cert-badge" style="background:#ECEFF1;border-color:#607D8B"><div class="ar cert-badge-ar" style="color:#607D8B">فِيل</div><div class="cert-badge-en">Elephant</div></div>
+    <div class="cert-badge" style="background:#FCE4EC;border-color:#E91E63"><div class="ar cert-badge-ar" style="color:#E91E63">أَرْنَب</div><div class="cert-badge-en">Rabbit</div></div>
+    <div class="cert-badge" style="background:#E1F5FE;border-color:#0277BD"><div class="ar cert-badge-ar" style="color:#0277BD">سَمَكَة</div><div class="cert-badge-en">Fish</div></div>
+    <div class="cert-badge" style="background:#FBE9E7;border-color:#EF6C00"><div class="ar cert-badge-ar" style="color:#EF6C00">عُصْفُور</div><div class="cert-badge-en">Bird</div></div>
+    <div class="cert-badge" style="background:#EFEBE9;border-color:#6D4C41"><div class="ar cert-badge-ar" style="color:#6D4C41">حِصَان</div><div class="cert-badge-en">Horse</div></div>
+    <div class="cert-badge" style="background:#F3E5F5;border-color:#9C27B0"><div class="ar cert-badge-ar" style="color:#9C27B0">فَرَاشَة</div><div class="cert-badge-en">Butterfly</div></div>
+    <div class="cert-badge" style="background:#FFF8E1;border-color:#8D6E63"><div class="ar cert-badge-ar" style="color:#8D6E63">جَمَل</div><div class="cert-badge-en">Camel</div></div>
+    <div class="cert-badge" style="background:#FFFDE7;border-color:#F9A825"><div class="ar cert-badge-ar" style="color:#F9A825">نَحْلَة</div><div class="cert-badge-en">Bee</div></div>
+    <div class="cert-badge" style="background:#E8F5E9;border-color:#388E3C"><div class="ar cert-badge-ar" style="color:#388E3C">خَرُوف</div><div class="cert-badge-en">Sheep</div></div>
+    <div class="cert-badge" style="background:#E0F2F1;border-color:#00897B"><div class="ar cert-badge-ar" style="color:#00897B">طَاوُوس</div><div class="cert-badge-en">Peacock</div></div>
+  </div>
+
+  <div style="border:3px dashed #FFD700;border-radius:16px;padding:14px 30px;text-align:center;background:#FFFDE7">
+    <div style="font-size:12px;color:#999;margin-bottom:6px;font-family:'Nunito',sans-serif">Place your gold star sticker here!</div>
+    <svg width="50" height="50" viewBox="0 0 50 50">
+      <polygon points="25,3 30,18 46,18 33,28 38,44 25,34 12,44 17,28 4,18 20,18" fill="none" stroke="#FFD700" stroke-width="2" stroke-dasharray="4"/>
+    </svg>
+  </div>
+
+  <div style="display:flex;gap:40px;justify-content:center">
+    <div style="text-align:center">
+      <div style="width:200px;height:2px;background:#888;margin-bottom:4px"></div>
+      <div style="font-size:11px;color:#AAA;font-family:'Nunito',sans-serif">Teacher / Parent Signature</div>
+    </div>
+    <div style="text-align:center">
+      <div style="width:150px;height:2px;background:#888;margin-bottom:4px"></div>
+      <div style="font-size:11px;color:#AAA;font-family:'Nunito',sans-serif">Date</div>
+    </div>
+  </div>
+
+  <div class="ar" style="font-size:22px;color:#00796B;text-align:center;margin-top:8px">مَاشَاءَ اللّٰه — عَمَلٌ رَائِع!</div>
+  <div style="font-size:12px;color:#888;font-family:'Nunito',sans-serif">MashaAllah — What amazing work!</div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 16 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 17 — GUMROAD PRODUCT SUMMARY
+════════════════════════════════════════ -->
+<div class="page" style="background:#F5F5F5">
+<div class="mkt-hdr">
+  <div style="font-size:22px;font-weight:700">Seller's Marketing Kit — Page 1</div>
+  <div style="font-size:13px;opacity:0.8;margin-top:4px;font-family:'Nunito',sans-serif">Copy and paste these into Gumroad, Pinterest, and TikTok</div>
+</div>
+
+<div class="mkt-sec" style="border-color:#1565C0">
+  <h3 style="color:#1565C0">GUMROAD PRODUCT TITLE</h3>
+  <p style="font-size:14px;font-weight:700;color:#0D47A1">"My Arabic Animals Book — 20-Page Vibrant Activity Book for Muslim Kids (Ages 4–8)"</p>
+</div>
+
+<div class="mkt-sec" style="border-color:#0277BD">
+  <h3 style="color:#0277BD">GUMROAD PRODUCT DESCRIPTION</h3>
+  <p>Make Arabic fun with this vibrant 20-page printable activity book! Your child will learn 12 animals in Arabic with full Tashkeel (vowel marks), English translations, and Islamic values woven into every page.</p>
+  <br>
+  <p><strong>What's Inside:</strong></p>
+  <ul style="margin-top:6px">
+    <li>12 colorful lesson pages — one animal per page with full Tashkeel</li>
+    <li>Transliteration + English name + Plural form (Jama')</li>
+    <li>Kid-friendly Arabic sentence + English translation</li>
+    <li>Super-Action Task (physical movement) for kinesthetic learners</li>
+    <li>WOW Fact (surprising trivia) to keep kids engaged</li>
+    <li>Islamic Adab reminder on every page</li>
+    <li>Tracing practice — 3 repetitions with Flexbox spacing</li>
+    <li>10x10 Word Search challenge</li>
+    <li>Matching Game (Arabic to English)</li>
+    <li>Super Explorer Certificate (print and display!)</li>
+    <li>Parent Guide + Quick Reference Chart</li>
+  </ul>
+  <br>
+  <p><strong>Perfect for:</strong> Muslim homeschooling families, Islamic schools, Arabic tutors, and parents who want to raise bilingual children.</p>
+  <br>
+  <p><strong>Format:</strong> PDF-ready HTML file (open in browser, print to PDF). Works on any device.</p>
+  <br>
+  <p><strong>Price suggestion:</strong> $5.99 — $9.99 USD</p>
+</div>
+
+<div class="mkt-sec" style="border-color:#E65100">
+  <h3 style="color:#E65100">CALL TO ACTION (for product page)</h3>
+  <p>"Download today and watch your child learn 12 animals in Arabic — in one afternoon! Print it, use it, love it!"</p>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 17 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 18 — PINTEREST TAGS + TIKTOK SCRIPT
+════════════════════════════════════════ -->
+<div class="page" style="background:#F5F5F5">
+<div class="mkt-hdr">
+  <div style="font-size:22px;font-weight:700">Seller's Marketing Kit — Page 2</div>
+  <div style="font-size:13px;opacity:0.8;margin-top:4px;font-family:'Nunito',sans-serif">Pinterest Tags and TikTok Script</div>
+</div>
+
+<div class="mkt-sec" style="border-color:#E91E63">
+  <h3 style="color:#E91E63">8 HIGH-TRAFFIC PINTEREST TAGS</h3>
+  <p style="margin-bottom:8px;font-family:'Nunito',sans-serif">Copy all 8 tags when Pinterest asks for "Related Topics":</p>
+  <div class="tag-grid">
+    <div class="tpill">#ArabicForKids</div>
+    <div class="tpill">#HomeschoolingMuslim</div>
+    <div class="tpill">#IslamicEducation</div>
+    <div class="tpill">#PreschoolWorksheets</div>
+    <div class="tpill">#ArabicActivities</div>
+    <div class="tpill">#MontessoriAtHome</div>
+    <div class="tpill">#PrintableActivities</div>
+    <div class="tpill">#KindergartenCrafts</div>
+  </div>
+  <p style="margin-top:10px;font-size:11px;color:#888;font-family:'Nunito',sans-serif">Also use in your pin description: "Arabic for kids, Homeschooling, Preschool Worksheets, Islamic Education, Montessori at home, Language learning, Printable activities, Kindergarten crafts"</p>
+</div>
+
+<div class="mkt-sec" style="border-color:#1A1A2E">
+  <h3 style="color:#1A1A2E">45-SECOND TIKTOK SCRIPT (Anti-Boring Hook)</h3>
+  <p style="font-family:'Nunito',sans-serif;font-size:12px;color:#999;margin-bottom:8px">[Script — record yourself showing the book pages]</p>
+  <ul style="list-style:none;padding:0">
+    <li style="background:#E8EAF6;border-radius:8px;padding:8px 12px;margin-bottom:6px">
+      <strong style="color:#3949AB">[0:00–0:05] HOOK:</strong>
+      <p>"Ito ang worksheet na nagpapatalon ng mga bata habang nag-aaral ng Arabic!"</p>
+    </li>
+    <li style="background:#E8EAF6;border-radius:8px;padding:8px 12px;margin-bottom:6px">
+      <strong style="color:#3949AB">[0:05–0:15] PROBLEM:</strong>
+      <p>"Pagod na kayo sa boring Arabic worksheets? Trace-trace lang, walang saya, at ayaw pang ulitin ng bata?"</p>
+    </li>
+    <li style="background:#E8EAF6;border-radius:8px;padding:8px 12px;margin-bottom:6px">
+      <strong style="color:#3949AB">[0:15–0:30] SOLUTION (show pages):</strong>
+      <p>"Tignan ito — 12 animals in Arabic! May Super-Action tasks sila (roar like a lion!), WOW Facts, Islamic Adab, at tracing practice — lahat sa iisang page!"</p>
+    </li>
+    <li style="background:#E8EAF6;border-radius:8px;padding:8px 12px;margin-bottom:6px">
+      <strong style="color:#3949AB">[0:30–0:45] CALL TO ACTION:</strong>
+      <p>"I-download na ang 'My Arabic Animals Book' — link sa bio! Perfect for ages 4–8. Only [PRICE] — print as many times as you want! #ArabicForKids #IslamicHomeschool"</p>
+    </li>
+  </ul>
+</div>
+
+<div class="mkt-sec" style="border-color:#4CAF50">
+  <h3 style="color:#2E7D32">INSTAGRAM / FACEBOOK CAPTION</h3>
+  <p>"Is your child learning Arabic? This 20-page Vibrant Activity Book makes it FUN! 12 animals with full Tashkeel, Islamic values, movement tasks, and tracing practice — all in one beautiful printable. Download link in bio! #ArabicForKids #MuslimHomeschool #IslamicEducation #PrintableWorksheets"</p>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 18 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 19 — PARENT GUIDE
+════════════════════════════════════════ -->
+<div class="page" style="background:#FFF3E0">
+<div class="pg-hdr">
+  <div style="font-size:26px;font-weight:700;color:#BF360C">Parent and Teacher Guide</div>
+  <div style="font-size:13px;color:#E65100;margin-top:4px;font-family:'Nunito',sans-serif">How to use this book for maximum learning and fun!</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+  <div style="background:#FFF;border-radius:16px;border:3px solid #FF8C42;padding:14px">
+    <div style="font-size:14px;font-weight:700;color:#E65100;margin-bottom:10px">Daily Routine (15 min)</div>
+    <div class="pg-step">
+      <div class="pg-num" style="background:#FF8C42">1</div>
+      <div class="pg-step-text"><b>Warm-Up (2 min)</b> — Say Bismillah and review the last animal learned.</div>
+    </div>
+    <div class="pg-step">
+      <div class="pg-num" style="background:#EF6C00">2</div>
+      <div class="pg-step-text"><b>New Animal (5 min)</b> — Read the Arabic word, say it 3 times together. Do the Super-Action task!</div>
+    </div>
+    <div class="pg-step">
+      <div class="pg-num" style="background:#BF360C">3</div>
+      <div class="pg-step-text"><b>Trace (5 min)</b> — Child traces the word 3 times. Praise every attempt!</div>
+    </div>
+    <div class="pg-step">
+      <div class="pg-num" style="background:#4CAF50">4</div>
+      <div class="pg-step-text"><b>Wrap-Up (3 min)</b> — Share the WOW Fact and Islamic Adab. End with Alhamdulillah!</div>
+    </div>
+  </div>
+
+  <div style="background:#FFF;border-radius:16px;border:3px solid #1565C0;padding:14px">
+    <div style="font-size:14px;font-weight:700;color:#01579B;margin-bottom:10px">Teaching Tips</div>
+    <div class="pg-step">
+      <div class="pg-num" style="background:#1565C0">A</div>
+      <div class="pg-step-text"><b>One animal per day</b> is ideal for ages 4–6. Do 2 per day for ages 7–8.</div>
+    </div>
+    <div class="pg-step">
+      <div class="pg-num" style="background:#0277BD">B</div>
+      <div class="pg-step-text"><b>Print multiple copies</b> of tracing pages so the child can practice again and again.</div>
+    </div>
+    <div class="pg-step">
+      <div class="pg-num" style="background:#006064">C</div>
+      <div class="pg-step-text"><b>Use flashcards</b> — cut out each animal box and quiz your child at meal times!</div>
+    </div>
+    <div class="pg-step">
+      <div class="pg-num" style="background:#E91E63">D</div>
+      <div class="pg-step-text"><b>Celebrate!</b> Give the certificate when all 12 animals are learned. Add a gold sticker!</div>
+    </div>
+  </div>
+</div>
+
+<div style="background:#fff;border-radius:16px;border:3px solid #9C27B0;padding:14px;margin-bottom:14px">
+  <div style="font-size:14px;font-weight:700;color:#6A1B9A;margin-bottom:8px">Fun Extension Activities</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div style="background:#EDE7F6;border-radius:12px;padding:8px 12px;font-size:12px;font-family:'Nunito',sans-serif"><strong>Animal Walk:</strong> Act out each animal while saying its Arabic name.</div>
+    <div style="background:#EDE7F6;border-radius:12px;padding:8px 12px;font-size:12px;font-family:'Nunito',sans-serif"><strong>Flashcard Quiz:</strong> Show the Arabic, child says the English — then reverse!</div>
+    <div style="background:#EDE7F6;border-radius:12px;padding:8px 12px;font-size:12px;font-family:'Nunito',sans-serif"><strong>Draw an Animal:</strong> Child draws and labels their favorite animal in Arabic.</div>
+    <div style="background:#EDE7F6;border-radius:12px;padding:8px 12px;font-size:12px;font-family:'Nunito',sans-serif"><strong>Animal Hunt:</strong> When you see a real animal, say its name in Arabic!</div>
+    <div style="background:#EDE7F6;border-radius:12px;padding:8px 12px;font-size:12px;font-family:'Nunito',sans-serif"><strong>Quran Connection:</strong> Find the animal's Surah and read it together.</div>
+  </div>
+</div>
+
+<div style="background:#E8F5E9;border-radius:16px;border:3px solid #388E3C;padding:14px;text-align:center">
+  <div style="font-size:15px;font-weight:700;color:#1B5E20;margin-bottom:6px">Remember: Every Arabic letter learned is a sadaqah!</div>
+  <div class="ar" style="font-size:22px;color:#2E7D32;margin-bottom:4px">مَنْ تَعَلَّمَ لُغَةَ قَوْمٍ أَمِنَ مَكْرَهُمْ</div>
+  <div style="font-size:11px;color:#555;font-family:'Nunito',sans-serif">"Whoever learns the language of a people is safe from their schemes."</div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 19 of 20</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 20 — QUICK REFERENCE CHART
+════════════════════════════════════════ -->
+<div class="page" style="background:#E8EAF6">
+<div class="ref-hdr">
+  <div style="font-size:26px;font-weight:700;color:#1A237E">Quick Reference Chart</div>
+  <div style="font-size:13px;color:#283593;margin-top:4px;font-family:'Nunito',sans-serif">All 12 animals at a glance — cut out and hang on the wall!</div>
+</div>
+
+<table class="rtable">
+  <thead>
+    <tr>
+      <th style="width:30px">#</th>
+      <th style="width:120px">Arabic Word</th>
+      <th style="width:90px">Say It</th>
+      <th style="width:90px">English</th>
+      <th style="width:100px">Plural</th>
+      <th>Remember It</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#FF8C42">1</td>
+      <td class="ar" style="color:#FF8C42">قِطَّة</td>
+      <td>Qitta</td>
+      <td>Cat</td>
+      <td class="ar" style="font-size:16px">قِطَط</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">Prophet loved cats — purr!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#FFA000">2</td>
+      <td class="ar" style="color:#FFA000">أَسَد</td>
+      <td>Asad</td>
+      <td>Lion</td>
+      <td class="ar" style="font-size:16px">أُسُود</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">King of jungle — ROAR!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#607D8B">3</td>
+      <td class="ar" style="color:#607D8B">فِيل</td>
+      <td>Feel</td>
+      <td>Elephant</td>
+      <td class="ar" style="font-size:16px">أَفْيَال</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">In Surah Al-Feel!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#E91E63">4</td>
+      <td class="ar" style="color:#E91E63">أَرْنَب</td>
+      <td>Arnab</td>
+      <td>Rabbit</td>
+      <td class="ar" style="font-size:16px">أَرَانِب</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">Hop hop — jump 5 times!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#0277BD">5</td>
+      <td class="ar" style="color:#0277BD">سَمَكَة</td>
+      <td>Samaka</td>
+      <td>Fish</td>
+      <td class="ar" style="font-size:16px">أَسْمَاك</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">Prophet Yunus + big fish!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#EF6C00">6</td>
+      <td class="ar" style="color:#EF6C00">عُصْفُور</td>
+      <td>Usfoor</td>
+      <td>Bird</td>
+      <td class="ar" style="font-size:16px">عَصَافِير</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">Birds do tasbeeh daily!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#6D4C41">7</td>
+      <td class="ar" style="color:#6D4C41">حِصَان</td>
+      <td>Hisaan</td>
+      <td>Horse</td>
+      <td class="ar" style="font-size:16px">خُيُول</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">Sleeps standing up!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#9C27B0">8</td>
+      <td class="ar" style="color:#9C27B0">فَرَاشَة</td>
+      <td>Faraasha</td>
+      <td>Butterfly</td>
+      <td class="ar" style="font-size:16px">فَرَاشَات</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">Tastes food with its feet!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#8D6E63">9</td>
+      <td class="ar" style="color:#8D6E63">جَمَل</td>
+      <td>Jamal</td>
+      <td>Camel</td>
+      <td class="ar" style="font-size:16px">جِمَال</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">In Quran Surah 88:17!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#F9A825">10</td>
+      <td class="ar" style="color:#F9A825">نَحْلَة</td>
+      <td>Nahla</td>
+      <td>Bee</td>
+      <td class="ar" style="font-size:16px">نَحْل</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">Has its own Surah An-Nahl!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#388E3C">11</td>
+      <td class="ar" style="color:#388E3C">خَرُوف</td>
+      <td>Kharoof</td>
+      <td>Sheep</td>
+      <td class="ar" style="font-size:16px">أَغْنَام</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">Prophet kept sheep too!</td>
+    </tr>
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#00897B">12</td>
+      <td class="ar" style="color:#00897B">طَاوُوس</td>
+      <td>Taawoos</td>
+      <td>Peacock</td>
+      <td class="ar" style="font-size:16px">طَوَاوِيس</td>
+      <td style="font-size:11px;font-family:'Nunito',sans-serif">200 eye spots on tail!</td>
+    </tr>
+  </tbody>
+</table>
+
+<div style="margin-top:16px;background:#fff;border-radius:16px;border:4px solid #3949AB;padding:16px;text-align:center">
+  <div style="font-size:16px;font-weight:700;color:#1A237E;margin-bottom:8px">MashaAllah! You know them all!</div>
+  <div class="ar" style="font-size:28px;color:#283593;margin-bottom:6px">أَحْسَنْتَ! مَاشَاءَ اللّٰه!</div>
+  <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+    <div style="background:#FFF9E3;border:2px solid #FFD700;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:#E65100">Keep practicing daily!</div>
+    <div style="background:#E8F5E9;border:2px solid #4CAF50;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:#1B5E20">Use it in real life!</div>
+    <div style="background:#E3F2FD;border:2px solid #1565C0;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:#0D47A1">Teach a friend!</div>
+  </div>
+</div>
+<div class="pfooter">My Arabic Animals Book — Page 20 of 20 — JazakAllahu Khayran!</div>
+</div>
+
+</body>
+</html>
