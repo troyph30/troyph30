@@ -2,3 +2,4 @@ node_modules/
 .burner.json
 .env
 *.key
+sim-output.txt
