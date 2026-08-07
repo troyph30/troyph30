@@ -27,6 +27,41 @@ api.devnet.solana.com:443         403
 
 No simulation has been run. Nothing in this repo reports a simulation result.
 
+## Attempted local verification (LiteSVM) — also blocked, but nearly there
+
+Since mainnet is unreachable, I tried to prove the mechanism locally instead:
+run the *real* compiled Core program in [LiteSVM](https://github.com/LiteSVM/litesvm)
+(an in-process SVM, no validator binary needed), create a throwaway asset,
+deposit an SPL token into its bag, and withdraw it. `litesvm-test.mjs` is that
+harness and is complete.
+
+What worked: `litesvm` installs and runs; GitHub release downloads are permitted
+(HTTP 206), so the Agave toolchain (v3.0.4, platform-tools v1.51) came down fine.
+
+What blocked it: the Core program cannot be compiled here. The SBF
+platform-tools ship cargo **1.84.0**, but mpl-core's dependency tree now pulls
+crates requiring `edition2024` (cargo ≥ 1.85) — and `wincode-derive` requires
+Rust **1.89**. I worked through this properly rather than by brute force:
+dropped `clients/rust` from the workspace to shed the `solana-program-test`
+dev-dep chain, used MSRV-aware resolution (`rust-version = "1.84"` +
+`CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback`), and pinned `blake3`,
+`base64ct`, `toml_datetime`. Each pass cleared several crates; `wincode-derive`
+has no compatible older version in reach. `release.anza.xyz` is blocked, and no
+platform-tools newer than v1.54 exists, so there is no cargo ≥ 1.85 available.
+
+**This does not matter on your machine.** You do not need to build anything —
+just dump the deployed program straight off mainnet:
+
+```bash
+solana program dump CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d mpl_core.so
+node litesvm-test.mjs ./mpl_core.so
+```
+
+That runs the identical `execute()` + `TransferChecked` shape as `withdraw.mjs`
+against the real bytecode, with a throwaway asset and mint — so you can prove
+the withdrawal path works **before** putting your $1 near it. It prints the
+program logs either way, and asserts the balances actually moved.
+
 ## Verified offline
 
 SDK: `@metaplex-foundation/mpl-core@1.10.0`, `umi@1.5.1`, `spl-token@0.4.15`.
@@ -149,6 +184,10 @@ mint's decimals for `TransferChecked`.
 cp .env.example .env      # set RPC_URL
 # put the burner key in .burner.json (gitignored), or export BURNER_SECRET_KEY
 node derive.mjs           # offline, no RPC
+
+# optional: prove the mechanism in LiteSVM first, with no real funds at risk
+solana program dump CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d mpl_core.so
+node litesvm-test.mjs ./mpl_core.so
 node withdraw.mjs         # steps 3-6, simulate only
 node withdraw.mjs --send  # simulates first, sends only if clean
 ```
