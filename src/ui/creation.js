@@ -13,6 +13,7 @@ import { audio } from '../audio/audio.js';
 import { particles } from '../render/particles.js';
 import { drawText } from '../render/font.js';
 import { rand } from '../core/rng.js';
+import { CONFIG } from '../config.js';
 
 const STEPS = ['IDENTITY', 'NFT', 'POWER', 'CONFIRM'];
 
@@ -28,8 +29,8 @@ export class Creation {
   }
 
   start(mode = 'demo') {
-    this.data.mode = mode;
-    setProvider(mode === 'wallet' ? 'wallet' : 'demo');
+    this.data.mode = CONFIG.enableWallet ? mode : 'demo';
+    setProvider(this.data.mode === 'wallet' ? 'wallet' : 'demo');
     this.el.screen = document.getElementById('creation');
     this.el.title = document.getElementById('step-title');
     this.el.dots = document.getElementById('step-dots');
@@ -49,7 +50,7 @@ export class Creation {
     this.step = 0;
     this.render();
     this.loop();
-    if (mode === 'demo') this.loadNFTs();
+    if (this.data.mode === 'demo') this.loadNFTs();
   }
 
   destroy() {
@@ -118,7 +119,7 @@ export class Creation {
 
     this.el.pname.textContent = this.data.name || '—';
     this.el.psub.textContent = [
-      this.data.nft ? this.data.nft.name : 'No NFT selected',
+      this.data.nft ? this.data.nft.name : 'No character selected',
       this.data.power ? `${getPower(this.data.power).icon} ${getPower(this.data.power).name}` : '',
     ].filter(Boolean).join(' · ');
   }
@@ -194,7 +195,7 @@ export class Creation {
         </div>
       </div>
       <div class="note">Your name appears above your character to every other player.
-      Your wallet address never does.</div>`;
+      Nothing else about you is ever shown.</div>`;
 
     const input = this.el.body.querySelector('#c-name');
     input.oninput = () => { this.data.name = cleanText(input.value, 14); };
@@ -209,21 +210,25 @@ export class Creation {
   }
 
   renderNFT() {
-    this.el.title.textContent = 'SELECT YOUR NFT';
+    const walletOn = CONFIG.enableWallet;
+    this.el.title.textContent = walletOn ? 'CHOOSE YOUR CHARACTER' : 'CHOOSE YOUR CHARACTER';
     const connected = wallet.connected;
     this.el.body.innerHTML = `
-      <div class="walletbar">
+      ${walletOn ? `<div class="walletbar">
         <button class="pbtn ghost" id="c-connect" style="min-width:auto;padding:8px 14px">
-          ${connected ? `✅ ${shortAddr(wallet.address)}` : '🔗 CONNECT WALLET'}</button>
-        <button class="pbtn ghost" id="c-demo" style="min-width:auto;padding:8px 14px">🎮 USE DEMO CHARACTERS</button>
+          ${connected ? `✅ ${shortAddr(wallet.address)}` : '🔗 CONNECT WALLET (optional)'}</button>
+        <button class="pbtn ghost" id="c-demo" style="min-width:auto;padding:8px 14px">🎮 BUILT-IN CHARACTERS</button>
         <span class="muted" id="c-status"></span>
-      </div>
+      </div>` : ''}
       <div class="nft-row" id="c-nfts"><span class="muted">Loading…</span></div>
-      <div class="note">Your NFT is converted into a real animated pixel character — traits become horns,
-      eyes, armour and weapons. Nothing is ever shown as a flat image in the world.</div>`;
+      <div class="note">Every character is drawn from its traits — horns, eyes, armour and weapons all
+      become real animated pixels. Nothing is ever shown as a flat image in the world.
+      ${walletOn ? 'Connecting a wallet is optional and read-only: the game never asks for a signature and never sends a transaction.' : ''}</div>`;
 
-    this.el.body.querySelector('#c-connect').onclick = () => this.connectWallet();
-    this.el.body.querySelector('#c-demo').onclick = () => { setProvider('demo'); this.data.mode = 'demo'; this.loadNFTs(); };
+    if (walletOn) {
+      this.el.body.querySelector('#c-connect').onclick = () => this.connectWallet();
+      this.el.body.querySelector('#c-demo').onclick = () => { setProvider('demo'); this.data.mode = 'demo'; this.loadNFTs(); };
+    }
     this.renderNFTList();
     if (!this.nfts.length) this.loadNFTs();
   }

@@ -7,6 +7,12 @@ your power's aura through a living world.
 No build step. No dependencies. No art or audio assets to download — every sprite, tile, particle
 and sound is generated procedurally at runtime.
 
+> **This is a game. No real money is involved.** Pixel Coins are a number in your browser's local
+> storage — they cannot be bought, sold, cashed out or transferred. There is no payment code, no
+> in-app purchase and no token anywhere in this project. Wallet support ships **disabled**
+> (`enableWallet: false` in `src/config.js`); when switched on it is read-only address lookup only,
+> never a signature and never a transaction.
+
 ![Bulltoshi Pixel](assets/preview.png)
 
 ---
@@ -158,8 +164,10 @@ Three abstractions exist specifically so the prototype can become a product with
 
 ### Security posture
 
-The wallet layer is read-only and non-custodial. The game never asks for a seed phrase or private
-key, never stores one, and never initiates a transaction. Wallet addresses are not shown to other
+The wallet layer is **off by default** and, when enabled, read-only and non-custodial. It calls
+exactly three methods — `eth_requestAccounts`, `eth_accounts`, `eth_chainId` — all of which only
+read an address. The game never asks for a seed phrase or private key, never stores one, never
+requests a signature and never initiates a transaction, so it has no way to move funds. Wallet addresses are not shown to other
 players. Client state is authoritative only because this is a single-player-visible prototype — the
 places that must be re-validated server-side (loot, coins, levels, damage) are marked in
 `storage.js`, `provider.js` and `net.js`.

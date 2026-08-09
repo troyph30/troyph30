@@ -9,12 +9,13 @@ import { settings, SaveManager, LocalStorageAdapter } from './core/storage.js';
 import { audio } from './audio/audio.js';
 import { wallet } from './wallet/wallet.js';
 import { bus } from './core/events.js';
+import { CONFIG } from './config.js';
 
 const canvas = document.getElementById('game');
 const boot = document.getElementById('boot');
 const btnNew = document.getElementById('btn-newgame');
 const btnContinue = document.getElementById('btn-continue');
-const btnDemo = document.getElementById('btn-demo');
+const btnWallet = document.getElementById('btn-wallet');
 
 settings.load();
 input.attach(canvas);
@@ -30,8 +31,8 @@ async function boot_() {
     btnContinue.textContent = `CONTINUE — ${existing.player.name} (LV ${existing.player.stats?.level || 1})`;
     btnNew.textContent = 'NEW CHARACTER';
   }
-  // silent wallet restore, never prompts
-  wallet.tryRestore();
+  // silent wallet restore, never prompts — and only if wallet mode is enabled
+  if (CONFIG.enableWallet) wallet.tryRestore();
 }
 
 function unlockAudioOnce() {
@@ -42,8 +43,13 @@ function unlockAudioOnce() {
 addEventListener('pointerdown', unlockAudioOnce);
 addEventListener('keydown', unlockAudioOnce);
 
-btnNew.onclick = () => startCreation('wallet');
-btnDemo.onclick = () => startCreation('demo');
+// Default path never touches a wallet. The wallet entry point only exists when
+// the project is explicitly configured for it.
+btnNew.onclick = () => startCreation('demo');
+if (btnWallet) {
+  btnWallet.classList.toggle('hidden', !CONFIG.enableWallet);
+  btnWallet.onclick = () => startCreation('wallet');
+}
 btnContinue.onclick = async () => {
   const data = await saves.load();
   if (!data) return;

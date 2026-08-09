@@ -4,6 +4,25 @@
 
 export const CONFIG = {
   /**
+   * ---------------------------------------------------------------------
+   *  THIS IS A GAME. NO REAL MONEY IS INVOLVED, ANYWHERE.
+   * ---------------------------------------------------------------------
+   *  Pixel Coins are a number in localStorage. They cannot be bought, sold,
+   *  cashed out or transferred. There is no shop that takes real currency, no
+   *  in-app purchase, no token and no payment code anywhere in this project.
+   *
+   *  `enableWallet: false` (the default) removes the wallet entirely from the
+   *  UI: no connect button, no crypto wording, demo characters only. The
+   *  NFT-to-character pipeline still runs — it is what draws every character —
+   *  it just reads from the built-in collection instead of a chain.
+   *
+   *  Setting it true only ever adds READ-ONLY address lookup (eth_accounts /
+   *  eth_requestAccounts). Even then the game never requests a signature and
+   *  never sends a transaction, so it cannot move funds.
+   */
+  enableWallet: false,
+
+  /**
    * Realtime server (see /server). Leave null to run the built-in local
    * simulation instead — the game is fully playable either way.
    *

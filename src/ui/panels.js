@@ -846,7 +846,7 @@ function panelSettings(win) {
     </div>
     <h4 style="margin:12px 0 4px;font-size:12px;letter-spacing:2px;color:var(--gold)">ACCOUNT</h4>
     <div class="kv">
-      <div>Mode: <b>${game.mode === 'demo' ? 'Demo (no wallet)' : 'Wallet connected'}</b></div>
+      <div>This is a game — <b>no real money is involved</b>. Pixel Coins cannot be bought or cashed out.</div>
       ${game.walletAddress ? `<div>Wallet: <b>${shortAddr(game.walletAddress)}</b> <span class="muted">(never shown to other players)</span></div>` : ''}
       <div>Multiplayer: <b>${game.net.mode === 'mock' ? 'Local simulation' : 'Live server'}</b></div>
       <div>Saved: <b>${new Date(game.lastSaveAt || Date.now()).toLocaleTimeString()}</b></div>
