@@ -482,6 +482,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 </div>
 
 <script>
+globalThis.__BULLTOSHI_VERSION__ = "0.9.3";
+globalThis.__BULLTOSHI_MANIFEST__ = "https://raw.githubusercontent.com/troyph30/troyph30/refs/heads/claude/bulltoshi-pixel-mmorpg-125ahu/version.json";
 (() => {
   // src/core/engine.js
   var Engine = class {
@@ -13275,6 +13277,36 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
     requestAnimationFrame(frame);
   }
 
+  // src/update.js
+  async function checkForUpdate() {
+    const url = globalThis.__BULLTOSHI_MANIFEST__;
+    const current2 = globalThis.__BULLTOSHI_VERSION__;
+    if (!url || !current2) return null;
+    try {
+      const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return null;
+      const manifest = await res.json();
+      if (!manifest?.version || manifest.version === current2) return null;
+      return manifest;
+    } catch {
+      return null;
+    }
+  }
+  function showUpdateBanner(manifest, current2) {
+    const host = document.getElementById("boot-actions");
+    if (!host || document.getElementById("update-banner")) return;
+    const el2 = document.createElement("div");
+    el2.id = "update-banner";
+    el2.style.cssText = "margin-top:14px;padding:10px 14px;border:2px solid #e8c45a;background:rgba(232,196,90,.12);max-width:420px;font-size:11px;line-height:1.6;color:#e8ecf5";
+    const notes = String(manifest.notes || "").slice(0, 160);
+    el2.innerHTML = `<b style="color:#e8c45a">A newer version is available (${escape_(manifest.version)})</b><br>You are playing ${escape_(current2)}.` + (notes ? `<br><span style="color:#93a0bb">${escape_(notes)}</span>` : "") + `<br><a id="update-link" href="${encodeURI(manifest.download || "#")}" target="_blank" rel="noopener"
+        style="color:#e8c45a">Download the new file \u2192</a><br><span style="color:#93a0bb">Your progress is saved in this browser, not in the file, so it carries over.</span>`;
+    host.appendChild(el2);
+  }
+  function escape_(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+
   // src/main.js
   var canvas = document.getElementById("game");
   var boot = document.getElementById("boot");
@@ -13294,6 +13326,9 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       btnNew.textContent = "NEW CHARACTER";
     }
     if (CONFIG.enableWallet) wallet.tryRestore();
+    checkForUpdate().then((m) => {
+      if (m) showUpdateBanner(m, globalThis.__BULLTOSHI_VERSION__);
+    });
   }
   function unlockAudioOnce() {
     audio.unlock();

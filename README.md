@@ -34,9 +34,15 @@ Opening `index.html` by double-clicking will not work — browsers block JavaScr
 ### One file, no setup at all
 
 `dist/bulltoshi-pixel.html` is the entire game inlined into a single document. **Download it and
-double-click it** — no server, no install, no network, and progress still saves. It is the version
-to hand to someone whose machine has neither Python nor Node. Rebuild it with
+double-click it** — no server, no install, and progress still saves. It is the version to hand to
+someone whose machine has neither Python nor Node. Rebuild it with
 `node build/build-single-file.mjs` (see [`build/`](build/README.md)).
+
+**A downloaded file cannot update itself.** That is the one thing hosting buys you: at a URL,
+everybody gets the newest version by refreshing, with nothing to do. So the file makes one optional
+request on the title screen — it reads `version.json` from this repo and, if the copy is stale,
+shows a banner with a download link. It fails silently offline and the game stays fully playable.
+Bump `version.json` when you publish a change; that is what everyone's copy compares against.
 
 ### Sharing it
 

@@ -10,6 +10,7 @@ import { audio } from './audio/audio.js';
 import { wallet } from './wallet/wallet.js';
 import { bus } from './core/events.js';
 import { CONFIG } from './config.js';
+import { checkForUpdate, showUpdateBanner } from './update.js';
 
 const canvas = document.getElementById('game');
 const boot = document.getElementById('boot');
@@ -33,6 +34,12 @@ async function boot_() {
   }
   // silent wallet restore, never prompts — and only if wallet mode is enabled
   if (CONFIG.enableWallet) wallet.tryRestore();
+
+  // Single-file builds only: tell the owner if a newer file exists. No-op (and
+  // no request at all) in the hosted build, which is always current.
+  checkForUpdate().then((m) => {
+    if (m) showUpdateBanner(m, globalThis.__BULLTOSHI_VERSION__);
+  });
 }
 
 function unlockAudioOnce() {
