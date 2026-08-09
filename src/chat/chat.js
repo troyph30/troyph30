@@ -51,6 +51,11 @@ export class Chat {
     bus.on(EV.TOAST, ({ text, kind }) => { if (kind === 'system') this.system(text); });
 
     this.system('Welcome to BULLTOSHI PIXEL. Press ENTER to chat.');
+    bus.on(EV.NET_STATE, ({ connected, mode, fallback, players }) => {
+      if (!connected) { this.system('Disconnected from the server — other players are simulated for now.'); return; }
+      if (mode === 'ws') this.system(`Connected to the live server${players ? ` — ${players} player(s) online` : ''}.`);
+      else if (fallback) this.system('Server unreachable — playing with simulated players.');
+    });
     return this;
   }
 

@@ -44,9 +44,15 @@ upkeep is if that branch is ever deleted — then point the ref at one that stil
 a profile site, move this project into its own repo and it will publish at
 `https://<user>.github.io/<repo>/` instead; nothing in the code assumes a base path.
 
-One thing to tell friends up front: **they will not see each other.** The other players walking
-around and talking in chat are a local simulation running in each person's own browser. Real
-shared-world multiplayer needs the server described under *Swap points* below.
+By default the other players are a local simulation, so friends will not see each other. To make
+them real, deploy the server in [`/server`](server/README.md) and set one line in `src/config.js`:
+
+```js
+multiplayerUrl: 'wss://your-server.onrender.com',
+```
+
+That is the whole change. If the server is unreachable or asleep, the client falls back to the
+simulation and says so in chat, so the game never fails to start.
 
 ---
 
@@ -94,10 +100,24 @@ Cosmetics (wings, halo, capes, crowns) show up on the character and affect nothi
 | **Economy** | Pixel coins, rotating shop stock, blacksmith, bank, loot tables, 4 chest tiers |
 | **Quests** | Main chain, side, daily, weekly, boss and exploration quests with a live tracker |
 | **Bosses** | 3 multi-phase world bosses (Bear King 10k HP, Magma Titan, Void Sovereign) |
-| **Multiplayer** | Presence, world/area/party chat, speech bubbles, profiles, friends, party, duels |
+| **Multiplayer** | Real shared world via the included server: presence, chat, bubbles, profiles, friends, party, duels — with a local simulation as fallback |
 | **World life** | Local-time day/night, 6 weather types, NPCs, wandering villagers, campfires, torches, gathering |
 | **UI** | HUD, minimap with fog of war, world map, inventory, skills, quests, shop, forge, daily, emotes, settings |
 | **Platform** | Desktop keyboard + mouse, mobile virtual joystick and touch buttons, localStorage save |
+
+---
+
+## Multiplayer
+
+![Three players in Bull Village](assets/multiplayer.png)
+
+Three separate browsers, one server, one village — each character built from that player's own NFT,
+each speech bubble a real message. Deploy [`/server`](server/README.md) and set `multiplayerUrl`.
+
+The server is a presence + chat relay: it owns identity (you cannot send chat under someone else's
+name), rate limits, payload caps, per-zone rooms and idle reaping. It does **not** yet resolve
+combat or loot — see *Making it authoritative* in the server README for what moves there before
+anything of value depends on it.
 
 ---
 
@@ -131,7 +151,8 @@ Three abstractions exist specifically so the prototype can become a product with
 - **`NFTProvider`** (`nft/provider.js`) — `DemoNFTProvider` / `WalletNFTProvider`. Point
   `WalletNFTProvider` at an indexer endpoint and NFT discovery becomes live. Nothing else changes.
 - **`Transport`** (`multiplayer/net.js`) — `MockTransport` simulates a believable local population;
-  `WebSocketTransport` is a drop-in for a real realtime server.
+  `WebSocketTransport` talks to the real server in [`/server`](server/README.md), which is written,
+  tested and ready to deploy. Falls back to the simulation automatically when the server is down.
 - **`SaveAdapter`** (`core/storage.js`) — `LocalStorageAdapter` today, `RemoteAdapter` ready, with a
   versioned migration chain.
 

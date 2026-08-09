@@ -242,35 +242,61 @@ export class NetClient {
     this.localId = uid('me');
   }
 
-  async connect({ mode = 'mock', url = null, local = {}, botCount = 10 } = {}) {
-    this.disconnect();
-    this.transport = mode === 'ws' && url ? new WebSocketTransport(url) : new MockTransport({ count: botCount });
-    this.mode = this.transport instanceof MockTransport ? 'mock' : 'ws';
-
-    this.transport.on('join', (s) => { this.remotes.set(s.id, s); this.onJoin?.(s); });
-    this.transport.on('leave', (s) => { this.remotes.delete(s.id); this.onLeave?.(s.id); });
-    this.transport.on('state', (s) => { this.remotes.set(s.id, { ...(this.remotes.get(s.id) || {}), ...s }); this.onState?.(s); });
-    this.transport.on('chat', (m) => {
+  /** Wires a transport's events into this client. Called for every transport we
+   *  install, including the fallback — omitting it there is what silently
+   *  produced an empty, disconnected world when the server was asleep. */
+  _bind(transport) {
+    transport.on('join', (s) => { this.remotes.set(s.id, s); this.onJoin?.(s); });
+    transport.on('leave', (s) => { this.remotes.delete(s.id); this.onLeave?.(s.id); });
+    transport.on('state', (s) => { this.remotes.set(s.id, { ...(this.remotes.get(s.id) || {}), ...s }); this.onState?.(s); });
+    transport.on('chat', (m) => {
       bus.emit(EV.CHAT, {
         id: m.id, name: cleanText(m.name, 24), channel: m.channel || 'WORLD',
         text: cleanText(m.text, 140), ts: m.ts || Date.now(), remote: true,
       });
     });
-    this.transport.on('close', () => { this.connected = false; bus.emit(EV.NET_STATE, { connected: false, mode: this.mode }); });
+    transport.on('welcome', (d) => {
+      if (transport !== this.transport) return;
+      this.serverId = d?.id || null;
+      bus.emit(EV.NET_STATE, { connected: true, mode: this.mode, players: d?.players });
+    });
+    transport.on('error', (d) => console.warn('[net] server error', d));
+    transport.on('close', () => {
+      // A transport we have already replaced must not report on the live one.
+      if (transport !== this.transport) return;
+      this.connected = false;
+      bus.emit(EV.NET_STATE, { connected: false, mode: this.mode });
+    });
+  }
+
+  async connect({ mode = 'mock', url = null, local = {}, botCount = 10 } = {}) {
+    this.disconnect();
+    const useWs = mode === 'ws' && !!url;
+    const transport = useWs ? new WebSocketTransport(url) : new MockTransport({ count: botCount });
+    this.transport = transport;
+    this.mode = useWs ? 'ws' : 'mock';
+    this._bind(transport);
 
     try {
-      await this.transport.connect(local);
+      await transport.connect(local);
       this.connected = true;
       bus.emit(EV.NET_STATE, { connected: true, mode: this.mode });
+      return true;
     } catch (e) {
-      console.warn('[net] connect failed, falling back to local simulation', e);
-      this.transport = new MockTransport({ count: botCount });
+      if (!useWs) throw e;
+      console.warn('[net] server unreachable, falling back to the local simulation', e);
+      // Detach the dead socket first, so its close event cannot clobber the
+      // state of the transport that replaces it.
+      try { transport.close(); } catch { /* already gone */ }
+      const fallback = new MockTransport({ count: botCount });
+      this.transport = fallback;
       this.mode = 'mock';
-      await this.transport.connect(local);
+      this._bind(fallback);
+      await fallback.connect(local);
       this.connected = true;
       bus.emit(EV.NET_STATE, { connected: true, mode: 'mock', fallback: true });
+      return true;
     }
-    return this.connected;
   }
 
   bindWorld(world) { this.transport?.bindWorld?.(world); }

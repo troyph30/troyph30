@@ -1,0 +1,17 @@
+# One-click deploy on Render (render.com). Free tier works.
+#   New -> Blueprint -> connect this repo -> it reads this file.
+# The free instance sleeps after ~15 min idle and takes ~30-50s to wake; the
+# client falls back to the local simulation while it is asleep, so the game
+# never blocks on it.
+services:
+  - type: web
+    name: bulltoshi-pixel-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_PLAYERS
+        value: "200"

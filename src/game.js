@@ -41,6 +41,7 @@ import { initPanels, open as openPanel, close as closePanel, isOpen as panelOpen
 import { initDialogue, talkTo, say, advance, updateDialogue, isDialogueOpen, closeDialogue } from './ui/dialogue.js';
 import { audio } from './audio/audio.js';
 import { wallet } from './wallet/wallet.js';
+import { CONFIG, resolveMultiplayerUrl } from './config.js';
 
 export class Game {
   constructor(canvas) {
@@ -111,10 +112,12 @@ export class Game {
       chat.system(`Welcome, ${this.player.name}. Talk to Elder Maren by the fountain to begin.`);
     }
 
+    const mpUrl = resolveMultiplayerUrl();
     await net.connect({
-      mode: 'mock',
+      mode: mpUrl ? 'ws' : 'mock',
+      url: mpUrl,
       local: this.localSnapshot(),
-      botCount: 12,
+      botCount: CONFIG.simulatedPlayers,
     });
     net.bindWorld(world);
     net.onJoin = (s) => this.syncRemote(s);
