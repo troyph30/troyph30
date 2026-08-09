@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0e14" />
+<title>BULLTOSHI PIXEL</title>
+<meta name="description" content="A free pixel MMORPG. Pick a character, explore, fight, level up and come back tomorrow. Plays in your browser — no account, no downloads, no purchases." />
+
+<!-- Link preview for Messenger / Discord / X / iMessage.
+     og:image must be an ABSOLUTE url: scrapers do not run JavaScript and do not
+     resolve relative paths, so it cannot be derived at runtime.
+
+     It points at the image in the GitHub repo rather than at this site, which
+     makes the preview work on ANY host - Netlify, Vercel, GitHub Pages, itch,
+     a custom domain - with nothing to edit per deployment. The only upkeep: if
+     that branch is ever deleted, swap the ref for one that still exists. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Bulltoshi Pixel" />
+<meta property="og:title" content="BULLTOSHI PIXEL" />
+<meta property="og:description" content="A free pixel MMORPG you can play in your browser. No account, no downloads, nothing to buy." />
+<meta property="og:image" content="https://raw.githubusercontent.com/troyph30/troyph30/refs/heads/claude/bulltoshi-pixel-mmorpg-125ahu/assets/preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="BULLTOSHI PIXEL" />
+<meta name="twitter:description" content="A free pixel MMORPG you can play in your browser. No account, no downloads, nothing to buy." />
+<meta name="twitter:image" content="https://raw.githubusercontent.com/troyph30/troyph30/refs/heads/claude/bulltoshi-pixel-mmorpg-125ahu/assets/preview.png" />
+
+<link rel="stylesheet" href="./styles/ui.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230b0e14'/><rect x='3' y='5' width='10' height='7' fill='%23c9762f'/><rect x='1' y='3' width='3' height='3' fill='%23e8c45a'/><rect x='12' y='3' width='3' height='3' fill='%23e8c45a'/><rect x='5' y='7' width='2' height='2' fill='%23ff4d4d'/><rect x='9' y='7' width='2' height='2' fill='%23ff4d4d'/></svg>" />
+</head>
+<body>
+
+<div id="app">
+  <!-- ============ GAME CANVAS ============ -->
+  <canvas id="game" aria-label="Bulltoshi Pixel game world"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="hud-tl" class="hud-panel">
+      <canvas id="portrait" width="48" height="48"></canvas>
+      <div class="hud-ident">
+        <div class="hud-name"><span id="hud-playername">—</span> <span id="hud-title" class="title-tag"></span></div>
+        <div class="hud-lvl">LVL <span id="hud-level">1</span> <span id="hud-power-chip" class="power-chip"></span></div>
+        <div class="bar bar-hp"><i id="bar-hp"></i><span id="txt-hp">0/0</span></div>
+        <div class="bar bar-mp"><i id="bar-mp"></i><span id="txt-mp">0/0</span></div>
+        <div class="bar bar-xp"><i id="bar-xp"></i><span id="txt-xp">XP</span></div>
+      </div>
+    </div>
+
+    <div id="hud-tr">
+      <div class="hud-panel hud-coins"><span class="coin-ico">🪙</span><span id="hud-coins">0</span></div>
+      <div class="hud-panel hud-clock"><span id="hud-zone">Bull Village</span><span id="hud-time">--:--</span><span id="hud-weather">☀️</span></div>
+      <canvas id="minimap" width="132" height="132"></canvas>
+    </div>
+
+    <div id="hud-menu">
+      <button class="mbtn" data-open="inventory" title="Inventory (I)">🎒</button>
+      <button class="mbtn" data-open="skills"    title="Skills (K)">🌟</button>
+      <button class="mbtn" data-open="quests"    title="Quests (Q)">📜</button>
+      <button class="mbtn" data-open="map"       title="Map (M)">🗺️</button>
+      <button class="mbtn" data-open="social"    title="Players (P)">👥</button>
+      <button class="mbtn" data-open="daily"     title="Daily (C)"><span id="daily-dot" class="dot"></span>🎁</button>
+      <button class="mbtn" data-open="emotes"    title="Emotes (T)">😀</button>
+      <button class="mbtn" data-open="settings"  title="Settings">⚙️</button>
+    </div>
+
+    <div id="hud-bottom">
+      <div id="ability-bar"></div>
+    </div>
+
+    <div id="touch-controls" class="hidden">
+      <div id="joystick"><i id="joy-knob"></i></div>
+      <div id="touch-buttons">
+        <button id="tb-interact" class="tbtn small">E</button>
+        <button id="tb-dodge" class="tbtn small">⟳</button>
+        <button id="tb-attack" class="tbtn big">⚔</button>
+      </div>
+    </div>
+
+    <div id="interact-prompt" class="hidden"><b>E</b> <span id="interact-label"></span></div>
+    <div id="toasts"></div>
+    <div id="quest-tracker"></div>
+    <div id="boss-bar" class="hidden"><div class="boss-name"><span id="boss-name">BOSS</span><span id="boss-phase"></span></div><div class="bar bar-boss"><i id="bar-boss"></i><span id="txt-boss"></span></div></div>
+  </div>
+
+  <!-- ============ CHAT ============ -->
+  <div id="chat" class="hidden">
+    <div id="chat-tabs">
+      <button class="ctab active" data-ch="WORLD">WORLD</button>
+      <button class="ctab" data-ch="AREA">AREA</button>
+      <button class="ctab" data-ch="PARTY">PARTY</button>
+      <button class="ctab" data-ch="SYSTEM">LOG</button>
+      <button id="chat-collapse" class="ctab right">▾</button>
+    </div>
+    <div id="chat-log"></div>
+    <form id="chat-form" autocomplete="off">
+      <input id="chat-input" maxlength="140" placeholder="Press Enter to chat…" />
+      <button type="submit">▶</button>
+    </form>
+  </div>
+  <button id="chat-open" class="hidden">💬</button>
+
+  <!-- ============ MODALS ============ -->
+  <div id="modal-root"></div>
+
+  <!-- ============ INTRO / CREATION ============ -->
+  <div id="boot" class="screen">
+    <div class="boot-bg"></div>
+    <div class="boot-inner">
+      <h1 class="logo">BULLTOSHI<span>PIXEL</span></h1>
+      <p class="tagline">Pick your character. Explore a living pixel world.</p>
+      <div id="boot-actions">
+        <button id="btn-continue" class="pbtn primary hidden">CONTINUE</button>
+        <button id="btn-newgame" class="pbtn primary">CREATE CHARACTER</button>
+        <button id="btn-wallet" class="pbtn ghost hidden">USE MY OWN NFT</button>
+      </div>
+      <p class="boot-foot">Free to play · no account · no purchases · nothing to buy.
+      Pixel Coins are part of the game and are not real money.</p>
+    </div>
+  </div>
+
+  <div id="creation" class="screen hidden">
+    <div class="boot-bg"></div>
+    <div class="creation-wrap">
+      <div class="creation-left">
+        <div class="step-head">
+          <h2 id="step-title">CREATE YOUR CHARACTER</h2>
+          <div id="step-dots"></div>
+        </div>
+        <div id="step-body"></div>
+        <div class="step-nav">
+          <button id="step-back" class="pbtn ghost">BACK</button>
+          <button id="step-next" class="pbtn primary">NEXT</button>
+        </div>
+      </div>
+      <div class="creation-right">
+        <canvas id="preview" width="180" height="200"></canvas>
+        <div id="preview-name">—</div>
+        <div id="preview-sub">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="materialize" class="screen hidden">
+    <canvas id="mat-canvas"></canvas>
+    <div id="mat-text"></div>
+  </div>
+</div>
+
+<script>
+  // Opened by double-clicking the file? ES modules are blocked on file://, so
+  // say what to do instead of showing a black screen.
+  if (location.protocol === 'file:') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var el = document.getElementById('boot-actions');
+      if (!el) return;
+      el.innerHTML =
+        '<div style="max-width:460px;text-align:left;line-height:1.7;color:#93a0bb">' +
+        '<b style="color:#e8c45a">Run it from a local server.</b><br>' +
+        'Browsers block JavaScript modules on <code>file://</code>, so the game cannot start this way.' +
+        '<br><br>In this folder run:<br>' +
+        '<code style="color:#e8ecf5">python3 -m http.server 8080</code><br>' +
+        'then open <code style="color:#e8ecf5">http://localhost:8080</code>' +
+        '</div>';
+    });
+  }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
