@@ -35,9 +35,9 @@ itch.io or any web host works with no build step**. A `netlify.toml` is included
 Netlify, pick a branch, deploy. That route also publishes straight from a feature branch without
 merging, which leaves your github.io address alone.
 
-Whichever host you choose, if it is not GitHub Pages, update the two `og:image` / `twitter:image`
-tags in `index.html` to your live domain — that is the only hardcoded address in the project, and
-without it the link-preview thumbnail will not load.
+The link preview needs no per-host setup: `og:image` points at the screenshot in this repo rather
+than at the deployed site, so the thumbnail resolves the same wherever the game is hosted. The only
+upkeep is if that branch is ever deleted — then point the ref at one that still exists.
 
 **Be aware this is a profile repo**, so the GitHub Pages address is your user-level
 `https://<user>.github.io/` — merging puts the game there. If you would rather keep that address for

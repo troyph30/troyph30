@@ -15,12 +15,6 @@
   # nothing to install; skip Netlify's dependency detection
   NETLIFY_USE_YARN = "false"
 
-# Single-page entry: the game is one document, so anything unknown lands on it.
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-
 [[headers]]
   for = "/*"
   [headers.values]
