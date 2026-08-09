@@ -142,11 +142,14 @@ export class CombatSystem {
     target.dead = true;
     target.setState?.('death', 1.2);
     target.onDeath?.(source);
+    // The player's own death is announced by Player.onDeath -> PLAYER_DIED.
+    // Only actual enemies feed the kill/loot/quest pipeline.
+    if (target.isPlayer) return;
     if (target.isBoss) {
       this.game?.camera.addShake(12);
       particles.burst(target.x, target.y - 16, 'explosion', { element: target.def?.element || 'FIRE', count: 60, radius: 90 });
       bus.emit(EV.BOSS_KILLED, { enemy: target, source });
-    } else {
+    } else if (target.isEnemy) {
       bus.emit(EV.ENEMY_KILLED, { enemy: target, source });
     }
   }

@@ -126,6 +126,24 @@
   </div>
 </div>
 
+<script>
+  // Opened by double-clicking the file? ES modules are blocked on file://, so
+  // say what to do instead of showing a black screen.
+  if (location.protocol === 'file:') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var el = document.getElementById('boot-actions');
+      if (!el) return;
+      el.innerHTML =
+        '<div style="max-width:460px;text-align:left;line-height:1.7;color:#93a0bb">' +
+        '<b style="color:#e8c45a">Run it from a local server.</b><br>' +
+        'Browsers block JavaScript modules on <code>file://</code>, so the game cannot start this way.' +
+        '<br><br>In this folder run:<br>' +
+        '<code style="color:#e8ecf5">python3 -m http.server 8080</code><br>' +
+        'then open <code style="color:#e8ecf5">http://localhost:8080</code>' +
+        '</div>';
+    });
+  }
+</script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

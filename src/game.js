@@ -73,8 +73,10 @@ export class Game {
     this.lightCanvas = null;
     this.transitioning = false;
 
-    this.engine.onUpdate = (dt) => this.update(dt);
-    this.engine.onRender = (ctx, dt) => this.render(ctx, dt);
+    // One thrown frame should never end the session: log it once per kind and
+    // keep the loop alive so the player can still save and keep playing.
+    this.engine.onUpdate = (dt) => this.guard('update', () => this.update(dt));
+    this.engine.onRender = (ctx, dt) => this.guard('render', () => this.render(ctx, dt));
     this.engine.onResize = (w, h) => this.onResize(w, h);
   }
 
@@ -142,6 +144,18 @@ export class Game {
     bus.on('wallet:connected', ({ address }) => { this.walletAddress = address; });
   }
 
+  guard(label, fn) {
+    try { fn(); } catch (e) {
+      this._faults = this._faults || new Set();
+      const key = label + ':' + (e && e.message);
+      if (!this._faults.has(key)) {
+        this._faults.add(key);
+        console.error(`[bulltoshi] recovered from a ${label} error`, e);
+      }
+      if (label === 'update') input.endFrame();
+    }
+  }
+
   onResize(w, h) {
     this.camera.resize(w, h);
     if (this.player) this.camera.snap(this.player);
@@ -164,10 +178,10 @@ export class Game {
       if (fromSide) {
         const cx = Math.floor(z.w / 2), cy = Math.floor(z.h / 2);
         const pos = {
-          west: { x: 4 * TILE, y: cy * TILE },
-          east: { x: (z.w - 5) * TILE, y: cy * TILE },
-          north: { x: cx * TILE, y: 4 * TILE },
-          south: { x: cx * TILE, y: (z.h - 5) * TILE },
+          west: { x: 7 * TILE, y: cy * TILE },
+          east: { x: (z.w - 8) * TILE, y: cy * TILE },
+          north: { x: cx * TILE, y: 7 * TILE },
+          south: { x: cx * TILE, y: (z.h - 8) * TILE },
         }[fromSide];
         this.player.x = pos.x; this.player.y = pos.y;
       } else if (z.def.spawn) {
@@ -200,11 +214,19 @@ export class Game {
     this.updateMusic(true);
     world.markExplored(this.player.x, this.player.y, 8);
     this.transitioning = false;
+    this.portalLock = true;
   }
 
   checkPortals() {
     if (this.transitioning) return;
     const z = world.zone;
+    // After arriving, portals stay inert until the player has stepped clear of
+    // them — otherwise you bounce straight back through the door you came out of.
+    if (this.portalLock) {
+      const clear = z.portals.every((p) => dist(this.player.x, this.player.y, p.x, p.y) > 56);
+      if (!clear) return;
+      this.portalLock = false;
+    }
     for (const p of z.portals) {
       if (Math.abs(this.player.x - p.x) < 26 && Math.abs(this.player.y - p.y) < 26) {
         this.transitioning = true;
@@ -794,19 +816,27 @@ export class Game {
     };
   }
 
+  /** Every section loads independently: one corrupt block cannot lose the rest. */
   loadFrom(d) {
     if (!d) return;
-    this.player.load(d.player);
-    this.quests.load(d.quests);
-    this.achievements.load(d.achievements);
-    this.daily.load(d.daily);
-    this.social.friends = d.social?.friends || [];
-    chat.load({ blocked: d.social?.blocked });
+    const section = (name, fn) => {
+      try { fn(); } catch (e) { console.warn(`[save] "${name}" could not be restored`, e); }
+    };
+    section('player', () => this.player.load(d.player));
+    section('quests', () => this.quests.load(d.quests));
+    section('achievements', () => this.achievements.load(d.achievements));
+    section('daily', () => this.daily.load(d.daily));
+    section('social', () => {
+      this.social.friends = Array.isArray(d.social?.friends) ? d.social.friends : [];
+      chat.load({ blocked: d.social?.blocked });
+    });
     this.mode = d.mode || 'demo';
-    for (const [zoneId, b64] of Object.entries(d.explored || {})) {
-      const bytes = atobBytes(b64);
-      if (bytes) world.explored.set(zoneId, bytes);
-    }
+    section('explored', () => {
+      for (const [zoneId, enc] of Object.entries(d.explored || {})) {
+        const bytes = atobBytes(enc);
+        if (bytes) world.explored.set(zoneId, bytes);
+      }
+    });
   }
 
   save(immediate = false) {

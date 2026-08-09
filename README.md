@@ -20,6 +20,16 @@ python3 -m http.server 8080
 Pick **PLAY DEMO** to play immediately with a sample collection, or **CREATE CHARACTER** to connect a
 browser wallet.
 
+Opening `index.html` by double-clicking will not work — browsers block JavaScript modules on
+`file://`. The page tells you so instead of showing a black screen.
+
+### Publishing it
+
+A manual GitHub Pages workflow is included (`.github/workflows/pages.yml`). It is intentionally
+*not* automatic: this is a profile repo, so its Pages site is your user-level
+`https://<user>.github.io/` address. To publish, enable **Settings → Pages → Source: GitHub
+Actions**, then run **Deploy game to GitHub Pages** from the Actions tab.
+
 ---
 
 ## The principle
