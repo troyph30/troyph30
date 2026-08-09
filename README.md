@@ -7,6 +7,8 @@ your power's aura through a living world.
 No build step. No dependencies. No art or audio assets to download — every sprite, tile, particle
 and sound is generated procedurally at runtime.
 
+![Bulltoshi Pixel](assets/preview.png)
+
 ---
 
 ## Run it
@@ -23,12 +25,19 @@ browser wallet.
 Opening `index.html` by double-clicking will not work — browsers block JavaScript modules on
 `file://`. The page tells you so instead of showing a black screen.
 
-### Publishing it
+### Sharing it
 
-A manual GitHub Pages workflow is included (`.github/workflows/pages.yml`). It is intentionally
-*not* automatic: this is a profile repo, so its Pages site is your user-level
-`https://<user>.github.io/` address. To publish, enable **Settings → Pages → Source: GitHub
-Actions**, then run **Deploy game to GitHub Pages** from the Actions tab.
+`.github/workflows/pages.yml` publishes the game to GitHub Pages. It runs on merge to `main` and can
+also be triggered by hand from the Actions tab, and it enables Pages for you on the first run.
+
+**Be aware this is a profile repo**, so the published address is your user-level
+`https://<user>.github.io/` — merging puts the game there. If you would rather keep that address for
+a profile site, move this project into its own repo and it will publish at
+`https://<user>.github.io/<repo>/` instead; nothing in the code assumes a base path.
+
+One thing to tell friends up front: **they will not see each other.** The other players walking
+around and talking in chat are a local simulation running in each person's own browser. Real
+shared-world multiplayer needs the server described under *Swap points* below.
 
 ---
 

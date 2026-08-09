@@ -1,15 +1,17 @@
 # Publishes the game to GitHub Pages.
 #
-# Deliberately manual: this repo is a GitHub *profile* repo, so its Pages site is
-# the user-level https://<user>.github.io/ address. Nothing deploys until you
-# enable Pages (Settings -> Pages -> Source: GitHub Actions) and run this
-# workflow yourself from the Actions tab.
+# NOTE: this repo is a GitHub *profile* repo, so the published address is the
+# user-level https://<user>.github.io/ — merging to main puts the game there.
+# `enablement: true` turns Pages on for you on the first run, so no Settings
+# visit is needed.
 #
 # The game is a static site with no build step, so the whole repo is the artifact.
 
 name: Deploy game to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
