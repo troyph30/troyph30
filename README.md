@@ -1,0 +1,141 @@
+# BULLTOSHI PIXEL
+
+A real, playable pixel-art RPG/MMORPG-style browser game where **your NFT becomes your character** —
+not a picture on a card, but an animated pixel body that walks, fights, wears your gear and carries
+your power's aura through a living world.
+
+No build step. No dependencies. No art or audio assets to download — every sprite, tile, particle
+and sound is generated procedurally at runtime.
+
+---
+
+## Run it
+
+```bash
+# any static server works; ES modules need http(s), not file://
+python3 -m http.server 8080
+# then open http://localhost:8080
+```
+
+Pick **PLAY DEMO** to play immediately with a sample collection, or **CREATE CHARACTER** to connect a
+browser wallet.
+
+---
+
+## The principle
+
+> This isn't an NFT project with a game. It's a pixel game where your NFT becomes your character.
+
+Concretely, that means the NFT is never displayed as the character. It goes through a conversion
+pipeline:
+
+```
+NFT metadata
+   ↓  nft/traits.js      keyword rules, never per-token
+traits  →  Appearance    fur, horns, eyes, hair, outfit, hat, cape, weapon, offhand, boots, markings
+   ↓  player/spritegen.js
+layered pixel drawing    parametric parts posed per animation frame
+   ↓  render/pixel.js
+outlined + cached frame  4 directions × 13 animation states, baked lazily
+```
+
+"Golden Horns" gives you golden horns. "Laser Eyes" gives you laser eyes that fire during attacks.
+"Crown" puts a crown on your head. Anything the mapper cannot recognise falls through to a
+deterministic stylised build derived from the token id — so the result is *always* a real animated
+character, never a pasted image. The raw NFT only ever appears as a small reference chip inside your
+profile and inventory.
+
+Equipping a sword puts that sword in your character's hand. Equipping armour changes the body sprite.
+Cosmetics (wings, halo, capes, crowns) show up on the character and affect nothing else.
+
+---
+
+## What's in the vertical slice
+
+| | |
+|---|---|
+| **Creation** | Name, gender, wallet/demo NFT selection, 9 powers, live preview |
+| **Materialization** | Particle assembly sequence on first entry |
+| **World** | 8 zones — village, forest, valley, cave, volcano, frozen, shadow realm, PvP arena |
+| **Movement** | 8-direction, walk/run, collision with terrain, props, buildings; smooth clamped camera |
+| **Combat** | Real-time melee/projectile/AoE/dash/chain/storm/meteor, crits, knockback, i-frames, statuses, screen shake |
+| **Powers** | 9 elements, each with 4 abilities + a capstone, unique particles, aura and passive |
+| **Skill tree** | 11 nodes per power, ranks, ability unlocks, free respec |
+| **Progression** | Levels, XP curve, 7 stats, skill points, titles, 18 achievements |
+| **Items** | ~60 items, 6 rarities, 7 equipment slots, upgrading to +10 with risk past +3 |
+| **Economy** | Pixel coins, rotating shop stock, blacksmith, bank, loot tables, 4 chest tiers |
+| **Quests** | Main chain, side, daily, weekly, boss and exploration quests with a live tracker |
+| **Bosses** | 3 multi-phase world bosses (Bear King 10k HP, Magma Titan, Void Sovereign) |
+| **Multiplayer** | Presence, world/area/party chat, speech bubbles, profiles, friends, party, duels |
+| **World life** | Local-time day/night, 6 weather types, NPCs, wandering villagers, campfires, torches, gathering |
+| **UI** | HUD, minimap with fog of war, world map, inventory, skills, quests, shop, forge, daily, emotes, settings |
+| **Platform** | Desktop keyboard + mouse, mobile virtual joystick and touch buttons, localStorage save |
+
+---
+
+## Architecture
+
+```
+/src
+  main.js            boot, save detection, creation → game handoff
+  game.js            orchestrator: entities, systems, render pipeline
+  /core              engine loop, camera, input, event bus, RNG, storage, utils
+  /render            palette, pixel primitives, bitmap font, particles
+  /world             zone generator, tile/prop bakery, world, day-night, weather
+  /player            sprite generator, stats
+  /entities          entity base, player, enemy, enemy sprites, NPC, remote player
+  /combat            damage maths, hit detection, projectiles, statuses
+  /abilities         ability executor, skill tree
+  /items /inventory /equipment
+  /quests /systems   quests, achievements, daily, loot, shop
+  /nft /wallet       trait mapper, provider abstraction, demo collection, wallet
+  /multiplayer       transports (mock + websocket), net client
+  /chat /ui /audio /data
+```
+
+Systems communicate through `core/events.js` rather than importing each other, which is why quests,
+achievements, audio and UI all react to gameplay without gameplay knowing they exist.
+
+### Swap points
+
+Three abstractions exist specifically so the prototype can become a product without a rewrite:
+
+- **`NFTProvider`** (`nft/provider.js`) — `DemoNFTProvider` / `WalletNFTProvider`. Point
+  `WalletNFTProvider` at an indexer endpoint and NFT discovery becomes live. Nothing else changes.
+- **`Transport`** (`multiplayer/net.js`) — `MockTransport` simulates a believable local population;
+  `WebSocketTransport` is a drop-in for a real realtime server.
+- **`SaveAdapter`** (`core/storage.js`) — `LocalStorageAdapter` today, `RemoteAdapter` ready, with a
+  versioned migration chain.
+
+### Security posture
+
+The wallet layer is read-only and non-custodial. The game never asks for a seed phrase or private
+key, never stores one, and never initiates a transaction. Wallet addresses are not shown to other
+players. Client state is authoritative only because this is a single-player-visible prototype — the
+places that must be re-validated server-side (loot, coins, levels, damage) are marked in
+`storage.js`, `provider.js` and `net.js`.
+
+---
+
+## Controls
+
+**Desktop** — `WASD`/arrows move · `Shift` run · `Space` attack · `1-4` abilities · `H` potion ·
+`E` interact · `I` inventory · `K` skills · `Q` quests · `M` map · `P` players · `C` daily ·
+`T` emotes · `Enter` chat · `Esc` close
+
+**Mobile** — virtual joystick, attack / dodge / interact buttons, touch-friendly menus.
+
+---
+
+## Extending
+
+Adding content is data-only in most cases:
+
+- **A power** → one entry in `data/powers.js` (abilities are data; `abilities/abilities.js` already
+  knows how to execute each `kind`).
+- **An enemy or boss** → one entry in `data/enemies.js` with a loot table and, for bosses, phases.
+- **A zone** → one entry in `data/zones.js`; the generator builds terrain, props, spawns and portals.
+- **An item** → one `def({...})` in `data/items.js`; `visual` decides how it appears on the body.
+- **A quest / achievement / daily reward** → `data/quests.js`.
+
+Nothing above requires touching the engine.
