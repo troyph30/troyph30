@@ -2342,6 +2342,22 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
     T[n] = i;
   });
   var SOLID = /* @__PURE__ */ new Set([T.water, T.lava]);
+  var ARRIVAL_INSET = 7;
+  function arrivalTile(side, W, H) {
+    const cx = Math.floor(W / 2), cy = Math.floor(H / 2);
+    switch (side) {
+      case "west":
+        return { x: ARRIVAL_INSET, y: cy };
+      case "east":
+        return { x: W - 1 - ARRIVAL_INSET, y: cy };
+      case "north":
+        return { x: cx, y: ARRIVAL_INSET };
+      case "south":
+        return { x: cx, y: H - 1 - ARRIVAL_INSET };
+      default:
+        return { x: cx, y: cy };
+    }
+  }
   var HAZARD = { [T.lava]: 12 };
   var BIOME_BASE = {
     village: { base: T.grass, alt: [T.grassdark, T.lush], road: T.path, foliage: "forest" },
@@ -2415,6 +2431,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       solid[at(0, y)] = 1;
       solid[at(W - 1, y)] = 1;
     }
+    const mustBeClear = [];
     for (const ex of zd.exits || []) {
       const p = { to: ex.to, side: ex.side, w: 4 * TILE, h: 4 * TILE };
       if (ex.side === "east") {
@@ -2430,19 +2447,46 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
         p.x = cx * TILE;
         p.y = (H - 2) * TILE;
       }
-      const tx = Math.floor(p.x / TILE), ty = Math.floor(p.y / TILE);
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-        const X = tx + dx, Y = ty + dy;
-        if (X > 0 && Y > 0 && X < W - 1 && Y < H - 1) {
-          solid[at(X, Y)] = 0;
-          set(X, Y, biome.road);
-        }
-      }
       portals.push(p);
       props.push({ type: "portal", x: p.x, y: p.y + 8, r: 16, solid: false, variant: ex.to });
+      const doorway = { x: Math.floor(p.x / TILE), y: Math.floor(p.y / TILE) };
+      const landing = arrivalTile(ex.side, W, H);
+      mustBeClear.push({ ...doorway, r: 3 }, { ...landing, r: 4 });
+      const steps = Math.max(Math.abs(landing.x - doorway.x), Math.abs(landing.y - doorway.y));
+      for (let i = 0; i <= steps; i++) {
+        const t = steps ? i / steps : 0;
+        mustBeClear.push({
+          x: Math.round(doorway.x + (landing.x - doorway.x) * t),
+          y: Math.round(doorway.y + (landing.y - doorway.y) * t),
+          r: 2
+        });
+      }
+    }
+    for (const side of ["west", "east", "north", "south"]) {
+      mustBeClear.push({ ...arrivalTile(side, W, H), r: 4 });
+    }
+    if (zd.spawn) mustBeClear.push({ x: zd.spawn.x, y: zd.spawn.y, r: 4 });
+    const blocksClearing = (p) => mustBeClear.some((c) => {
+      const pr = (p.cr ?? p.r * 0.6) / TILE;
+      return Math.hypot(p.x / TILE - c.x, p.y / TILE - c.y) < c.r + pr;
+    });
+    for (let i = props.length - 1; i >= 0; i--) {
+      const pr = props[i];
+      if (pr.solid && pr.type !== "building" && blocksClearing(pr)) props.splice(i, 1);
     }
     for (let i = 0; i < tiles.length; i++) if (SOLID.has(tiles[i])) solid[i] = 1;
     for (const p of props) if (p.solid) markSolidCircle(solid, W, H, p.x, p.y, p.cr ?? p.r * 0.6);
+    for (const c of mustBeClear) {
+      for (let dy = -c.r; dy <= c.r; dy++) {
+        for (let dx = -c.r; dx <= c.r; dx++) {
+          if (dx * dx + dy * dy > c.r * c.r) continue;
+          const X = c.x + dx, Y = c.y + dy;
+          if (X < 1 || Y < 1 || X >= W - 1 || Y >= H - 1) continue;
+          solid[at(X, Y)] = 0;
+          if (SOLID.has(tiles[at(X, Y)])) set(X, Y, biome.road);
+        }
+      }
+    }
     if (zd.spawns?.length) {
       for (let i = 0; i < 220; i++) {
         const x = rng.int(4, W - 5), y = rng.int(4, H - 5);
@@ -8629,7 +8673,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       giver: "questmaster",
       minLevel: 1,
       desc: "Elder Maren wants to see what you can do. Clear out three slimes in the Pixel Forest.",
-      objectives: [{ kind: "kill", target: "slime", count: 3, label: "Defeat Pixel Slimes", where: "Pixel Forest \u2014 east gate" }],
+      objectives: [{ kind: "kill", target: "slime", count: 3, label: "Defeat Pixel Slimes", where: "Pixel Forest \u2014 east gate", zone: "pixel_forest" }],
       rewards: { xp: 120, coins: 150, items: [{ id: "p_hp_small", count: 3 }] },
       next: "main_2"
     },
@@ -8655,7 +8699,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       desc: "Scouts have not returned from Bear Valley. Go and see for yourself.",
       objectives: [
         { kind: "reach", target: "bear_valley", count: 1, label: "Reach Bear Valley" },
-        { kind: "kill", target: "bear", count: 5, label: "Defeat Valley Bears", where: "Bear Valley" }
+        { kind: "kill", target: "bear", count: 5, label: "Defeat Valley Bears", where: "Bear Valley", zone: "bear_valley" }
       ],
       rewards: { xp: 400, coins: 400, items: [{ id: "a_leather" }, { id: "m_silver", count: 2 }] },
       next: "main_4"
@@ -8668,7 +8712,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 8,
       requires: "main_3",
       desc: "The valley will not be safe until its tyrant falls. He waits in the north.",
-      objectives: [{ kind: "boss", target: "bear_king", count: 1, label: "Defeat the Bear King", where: "north of Bear Valley" }],
+      objectives: [{ kind: "boss", target: "bear_king", count: 1, label: "Defeat the Bear King", where: "north of Bear Valley", zone: "bear_valley" }],
       rewards: { xp: 2e3, coins: 1500, items: [{ id: "m_crystal", count: 3 }], title: "Boss Slayer" },
       next: "main_5"
     },
@@ -8682,7 +8726,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       desc: "Something is stirring under the mountain. Follow it down.",
       objectives: [
         { kind: "reach", target: "dark_cave", count: 1, label: "Enter the Dark Cave" },
-        { kind: "kill", target: "golem", count: 3, label: "Defeat Stone Golems", where: "Dark Cave" }
+        { kind: "kill", target: "golem", count: 3, label: "Defeat Stone Golems", where: "Dark Cave", zone: "dark_cave" }
       ],
       rewards: { xp: 3e3, coins: 2200, items: [{ id: "r_fury" }] }
     },
@@ -8695,7 +8739,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 5,
       repeatable: true,
       desc: "Grum needs claws for a commission. Bring back five.",
-      objectives: [{ kind: "collect", target: "q_bear_claw", count: 5, label: "Collect Bear Claws", where: "drops from Valley Bears" }],
+      objectives: [{ kind: "collect", target: "q_bear_claw", count: 5, label: "Collect Bear Claws", where: "drops from Valley Bears", zone: "bear_valley" }],
       rewards: { xp: 500, coins: 350, items: [{ id: "m_silver", count: 2 }], title: "Bear Hunter" }
     },
     {
@@ -8705,7 +8749,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       giver: "innkeeper",
       minLevel: 3,
       desc: "Bessy lost a locket somewhere in the forest. Bandits are the usual suspects.",
-      objectives: [{ kind: "collect", target: "q_lost_locket", count: 1, label: "Recover the Locket" }],
+      objectives: [{ kind: "collect", target: "q_lost_locket", count: 1, label: "Recover the Locket", where: "Road Bandits, Bear Valley", zone: "bear_valley" }],
       rewards: { xp: 350, coins: 300, items: [{ id: "r_copper" }] }
     },
     {
@@ -8726,7 +8770,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 3,
       repeatable: true,
       desc: "Pip will pay for anything you pull out of a chest. No questions.",
-      objectives: [{ kind: "chest", count: 3, label: "Open world chests" }],
+      objectives: [{ kind: "chest", count: 3, label: "Open world chests", where: "chests spawn outside the village", zone: "pixel_forest" }],
       rewards: { xp: 300, coins: 400 }
     },
     // ---- DAILY --------------------------------------------------------------
@@ -8738,7 +8782,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 1,
       daily: true,
       desc: "Thin the local population. Any enemy counts.",
-      objectives: [{ kind: "killAny", count: 12, label: "Defeat enemies", where: "anywhere outside the village" }],
+      objectives: [{ kind: "killAny", count: 12, label: "Defeat enemies", where: "anywhere outside the village", zone: "pixel_forest" }],
       rewards: { xp: 600, coins: 500, items: [{ id: "p_hp_small", count: 2 }] }
     },
     {
@@ -8749,7 +8793,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 2,
       daily: true,
       desc: "Harvest what the world offers \u2014 trees, rocks, whatever stands still.",
-      objectives: [{ kind: "gather", count: 6, label: "Gather resources" }],
+      objectives: [{ kind: "gather", count: 6, label: "Gather resources", where: "ore and trees in the forest", zone: "pixel_forest" }],
       rewards: { xp: 400, coins: 350, items: [{ id: "m_iron", count: 2 }] }
     },
     // ---- WEEKLY / BOSS / EXPLORATION ---------------------------------------
@@ -8761,7 +8805,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 6,
       weekly: true,
       desc: "A full week of work: one hundred kills.",
-      objectives: [{ kind: "killAny", count: 100, label: "Defeat enemies" }],
+      objectives: [{ kind: "killAny", count: 100, label: "Defeat enemies", where: "anywhere outside the village", zone: "pixel_forest" }],
       rewards: { xp: 5e3, coins: 4e3, items: [{ id: "m_crystal", count: 3 }] }
     },
     {
@@ -8771,7 +8815,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       giver: "guildmaster",
       minLevel: 18,
       desc: "The Magma Titan sleeps in the Volcanic Lands. Wake it. Then end it.",
-      objectives: [{ kind: "boss", target: "magma_titan", count: 1, label: "Defeat the Magma Titan" }],
+      objectives: [{ kind: "boss", target: "magma_titan", count: 1, label: "Defeat the Magma Titan", where: "Volcanic Lands", zone: "volcanic_lands" }],
       rewards: { xp: 8e3, coins: 6e3, items: [{ id: "m_genesis" }], title: "Titanbreaker" }
     },
     {
@@ -9058,6 +9102,19 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
     }
     progressOf(id) {
       return this.active.get(id)?.progress || [];
+    }
+    /** Zone of the first unfinished objective, for quest travel. */
+    destinationOf(id) {
+      const entry = this.active.get(id);
+      const q = getQuest(id);
+      if (!entry || !q) return null;
+      for (let i = 0; i < q.objectives.length; i++) {
+        const o = q.objectives[i];
+        if (entry.progress[i] >= o.count) continue;
+        const zone = o.zone || (o.kind === "reach" ? o.target : null);
+        if (zone) return zone;
+      }
+      return null;
     }
     toJSON() {
       return {
@@ -10860,6 +10917,12 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
           render2();
         };
       });
+      body.querySelectorAll("[data-travel]").forEach((b) => {
+        b.onclick = () => {
+          close();
+          game.travelTo(b.dataset.travel, `Traveling to ${getZone(b.dataset.travel).name}`);
+        };
+      });
       body.querySelectorAll("[data-abandon]").forEach((b) => {
         b.onclick = () => {
           q.abandon(b.dataset.abandon);
@@ -10878,7 +10941,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
         r.title ? `Title: ${r.title}` : ""
       ].filter(Boolean).join(" \xB7 ");
       const ready = mode === "ACTIVE" && q.isComplete(quest.id);
-      const btn = mode === "ACTIVE" ? ready ? `<button data-turnin="${quest.id}">TURN IN</button>` : `<button data-abandon="${quest.id}">ABANDON</button>` : mode === "AVAILABLE" ? `<button data-accept="${quest.id}">ACCEPT</button>` : "";
+      const dest = mode === "ACTIVE" ? q.destinationOf(quest.id) : null;
+      const btn = mode === "ACTIVE" ? ready ? `<button data-turnin="${quest.id}">TURN IN</button>` : `${dest ? `<button data-travel="${dest}">TRAVEL</button>` : ""}<button data-abandon="${quest.id}">ABANDON</button>` : mode === "AVAILABLE" ? `<button data-accept="${quest.id}">ACCEPT</button>` : "";
       return `<div class="row ${ready ? "claim" : ""} ${mode === "COMPLETED" ? "done" : ""}">
       <span class="ico">${quest.type === "MAIN" ? "\u2B50" : quest.type === "DAILY" ? "\u{1F4C5}" : quest.type === "BOSS" ? "\u{1F480}" : quest.type === "WEEKLY" ? "\u{1F5D3}\uFE0F" : "\u{1F4DC}"}</span>
       <div class="mid">
@@ -11831,6 +11895,11 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       });
       bus.on("boss:summon", ({ boss: boss2, count }) => this.summonAdds(boss2, count));
       bus.on("boss:phase", ({ phase }) => bus.emit(EV.TOAST, { text: phase.name, kind: "bad" }));
+      bus.on(EV.QUEST_ACCEPT, ({ quest }) => {
+        const dest = this.quests.destinationOf(quest.id);
+        if (!dest || dest === this.player.zoneId) return;
+        setTimeout(() => this.travelTo(dest, `Traveling to ${getZone(dest).name}`), 550);
+      });
       bus.on(EV.LEVEL_UP, () => {
         this.save();
       });
@@ -11870,15 +11939,9 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       particles.clear();
       if (!keepPosition) {
         if (fromSide) {
-          const cx = Math.floor(z.w / 2), cy = Math.floor(z.h / 2);
-          const pos = {
-            west: { x: 7 * TILE, y: cy * TILE },
-            east: { x: (z.w - 8) * TILE, y: cy * TILE },
-            north: { x: cx * TILE, y: 7 * TILE },
-            south: { x: cx * TILE, y: (z.h - 8) * TILE }
-          }[fromSide];
-          this.player.x = pos.x;
-          this.player.y = pos.y;
+          const t = arrivalTile(fromSide, z.w, z.h);
+          this.player.x = t.x * TILE + 8;
+          this.player.y = t.y * TILE + 8;
         } else if (z.def.spawn) {
           this.player.x = z.def.spawn.x * TILE + 8;
           this.player.y = z.def.spawn.y * TILE + 8;
@@ -11887,12 +11950,12 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
           this.player.y = z.h / 2 * TILE + 40;
         }
       }
-      let guard = 0;
-      while (world.isSolidAt(this.player.x, this.player.y) && guard++ < 200) {
-        this.player.x += rand.range(-TILE, TILE);
-        this.player.y += rand.range(-TILE, TILE);
-        this.player.x = clamp(this.player.x, TILE * 2, z.pxW - TILE * 2);
-        this.player.y = clamp(this.player.y, TILE * 2, z.pxH - TILE * 2);
+      if (!this.playerFits(this.player.x, this.player.y)) {
+        const spot = this.findStandableNear(this.player.x, this.player.y);
+        if (spot) {
+          this.player.x = spot.x;
+          this.player.y = spot.y;
+        }
       }
       this.camera.setBounds(z.pxW, z.pxH);
       this.camera.snap(this.player);
@@ -11906,6 +11969,50 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       world.markExplored(this.player.x, this.player.y, 8);
       this.transitioning = false;
       this.portalLock = true;
+    }
+    /** Fast-travel to a zone, landing on its guaranteed-clear arrival spot. */
+    travelTo(zoneId, message) {
+      if (!getZone(zoneId) || this.transitioning) return false;
+      this.transitioning = true;
+      audio.sfx("portal");
+      particles.burst(this.player.x, this.player.y - 12, "teleport", { element: "ICE", count: 26 });
+      if (message) bus.emit(EV.TOAST, { text: message, kind: "good" });
+      setTimeout(() => {
+        this.enterZone(zoneId, { fromSide: "west" });
+        particles.burst(this.player.x, this.player.y - 12, "teleport", { element: "ICE", count: 26 });
+      }, 260);
+      return true;
+    }
+    /** Does the player's collision box clear geometry at this position? */
+    playerFits(x, y, halfW = 5, halfH = 4) {
+      return !(world.isSolidAt(x - halfW, y - halfH) || world.isSolidAt(x + halfW, y - halfH) || world.isSolidAt(x - halfW, y + halfH) || world.isSolidAt(x + halfW, y + halfH) || world.isSolidAt(x, y + halfH) || world.isSolidAt(x, y - halfH));
+    }
+    /** Nearest standable spot, searched outward ring by ring. */
+    findStandableNear(x, y, maxRings = 24) {
+      for (let r = 1; r <= maxRings; r++) {
+        for (let a = 0; a < r * 8; a++) {
+          const ang = a / (r * 8) * Math.PI * 2;
+          const nx = x + Math.cos(ang) * r * TILE;
+          const ny = y + Math.sin(ang) * r * TILE;
+          if (nx < TILE * 2 || ny < TILE * 2) continue;
+          if (nx > world.zone.pxW - TILE * 2 || ny > world.zone.pxH - TILE * 2) continue;
+          if (this.playerFits(nx, ny)) return { x: nx, y: ny };
+        }
+      }
+      return null;
+    }
+    /** Last-resort unstick, wired to the interact key when nothing else is near. */
+    unstick() {
+      const spot = this.findStandableNear(this.player.x, this.player.y);
+      if (spot) {
+        this.player.x = spot.x;
+        this.player.y = spot.y;
+        this.camera.snap(this.player);
+        particles.burst(this.player.x, this.player.y - 10, "teleport", { element: "ICE" });
+        bus.emit(EV.TOAST, { text: "Freed from the scenery", kind: "good" });
+        return true;
+      }
+      return false;
     }
     checkPortals() {
       if (this.transitioning) return;
@@ -12254,7 +12361,10 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
         if (input.pressed("dodge")) this.player.tryDodge(ctx);
         if (input.pressed("potion")) this.player.usePotion();
         for (let i = 0; i < 5; i++) if (input.pressed("ability" + (i + 1))) this.castAbility(i);
-        if (input.pressed("interact")) this.interact();
+        if (input.pressed("interact")) {
+          if (this.interactTarget) this.interact();
+          else if (!this.playerFits(this.player.x, this.player.y)) this.unstick();
+        }
         this.handleClicks();
       }
       this.player.update(dt, uiBlocking || isDialogueOpen() ? { ...ctx, frozen: true } : ctx);

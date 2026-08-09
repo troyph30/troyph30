@@ -361,6 +361,9 @@ function panelQuests(win) {
     body.querySelectorAll('[data-turnin]').forEach((b) => {
       b.onclick = () => { q.turnIn(b.dataset.turnin); render(); };
     });
+    body.querySelectorAll('[data-travel]').forEach((b) => {
+      b.onclick = () => { close(); game.travelTo(b.dataset.travel, `Traveling to ${getZone(b.dataset.travel).name}`); };
+    });
     body.querySelectorAll('[data-abandon]').forEach((b) => {
       b.onclick = () => { q.abandon(b.dataset.abandon); render(); };
     });
@@ -375,8 +378,10 @@ function panelQuests(win) {
       ...(r.items || []).map((i) => `${getItem(i.id)?.icon || ''} ${getItem(i.id)?.name}${i.count > 1 ? ` x${i.count}` : ''}`),
       r.title ? `Title: ${r.title}` : ''].filter(Boolean).join(' · ');
     const ready = mode === 'ACTIVE' && q.isComplete(quest.id);
+    const dest = mode === 'ACTIVE' ? q.destinationOf(quest.id) : null;
     const btn = mode === 'ACTIVE'
-      ? (ready ? `<button data-turnin="${quest.id}">TURN IN</button>` : `<button data-abandon="${quest.id}">ABANDON</button>`)
+      ? (ready ? `<button data-turnin="${quest.id}">TURN IN</button>`
+        : `${dest ? `<button data-travel="${dest}">TRAVEL</button>` : ''}<button data-abandon="${quest.id}">ABANDON</button>`)
       : mode === 'AVAILABLE' ? `<button data-accept="${quest.id}">ACCEPT</button>` : '';
     return `<div class="row ${ready ? 'claim' : ''} ${mode === 'COMPLETED' ? 'done' : ''}">
       <span class="ico">${quest.type === 'MAIN' ? '⭐' : quest.type === 'DAILY' ? '📅' : quest.type === 'BOSS' ? '💀' : quest.type === 'WEEKLY' ? '🗓️' : '📜'}</span>

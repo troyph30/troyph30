@@ -19,6 +19,22 @@ export const T = {};
 TILE_TYPES.forEach((n, i) => { T[n] = i; });
 
 const SOLID = new Set([T.water, T.lava]);
+
+/** How far inside the map a traveller lands after stepping through a portal. */
+export const ARRIVAL_INSET = 7;
+
+/** Tile a player arrives on when entering from `side`. Shared with game.js so
+ *  the generator can guarantee that exact spot is standable. */
+export function arrivalTile(side, W, H) {
+  const cx = Math.floor(W / 2), cy = Math.floor(H / 2);
+  switch (side) {
+    case 'west': return { x: ARRIVAL_INSET, y: cy };
+    case 'east': return { x: W - 1 - ARRIVAL_INSET, y: cy };
+    case 'north': return { x: cx, y: ARRIVAL_INSET };
+    case 'south': return { x: cx, y: H - 1 - ARRIVAL_INSET };
+    default: return { x: cx, y: cy };
+  }
+}
 export const HAZARD = { [T.lava]: 12 };
 
 const BIOME_BASE = {
@@ -105,26 +121,74 @@ export function generateZone(zoneId) {
   for (let y = 0; y < H; y++) { solid[at(0, y)] = 1; solid[at(W - 1, y)] = 1; }
 
   // ---- portals ------------------------------------------------------------
+  //  Every portal needs two guaranteed-clear spots: the doorway itself, and the
+  //  place a traveller lands after using it. Both are recorded here and carved
+  //  out AFTER props become collision — carving first let trees fill it back in,
+  //  which is exactly how a player ends up walled in on arrival.
+  const mustBeClear = [];
   for (const ex of zd.exits || []) {
     const p = { to: ex.to, side: ex.side, w: 4 * TILE, h: 4 * TILE };
     if (ex.side === 'east') { p.x = (W - 2) * TILE; p.y = cy * TILE; }
     else if (ex.side === 'west') { p.x = 2 * TILE; p.y = cy * TILE; }
     else if (ex.side === 'north') { p.x = cx * TILE; p.y = 2 * TILE; }
     else { p.x = cx * TILE; p.y = (H - 2) * TILE; }
-    // clear a doorway
-    const tx = Math.floor(p.x / TILE), ty = Math.floor(p.y / TILE);
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-      const X = tx + dx, Y = ty + dy;
-      if (X > 0 && Y > 0 && X < W - 1 && Y < H - 1) { solid[at(X, Y)] = 0; set(X, Y, biome.road); }
-    }
     portals.push(p);
     props.push({ type: 'portal', x: p.x, y: p.y + 8, r: 16, solid: false, variant: ex.to });
+
+    // Arriving THROUGH this zone's portal on side S lands at arrivalTile(S):
+    // game.js enters with fromSide = OPPOSITE[departing portal's side], which
+    // is this side. Getting this backwards carved the wrong end of the map.
+    const doorway = { x: Math.floor(p.x / TILE), y: Math.floor(p.y / TILE) };
+    const landing = arrivalTile(ex.side, W, H);
+    mustBeClear.push({ ...doorway, r: 3 }, { ...landing, r: 4 });
+    // and a walkable corridor joining them, so you can always get back out
+    const steps = Math.max(Math.abs(landing.x - doorway.x), Math.abs(landing.y - doorway.y));
+    for (let i = 0; i <= steps; i++) {
+      const t = steps ? i / steps : 0;
+      mustBeClear.push({
+        x: Math.round(doorway.x + (landing.x - doorway.x) * t),
+        y: Math.round(doorway.y + (landing.y - doorway.y) * t),
+        r: 2,
+      });
+    }
+  }
+
+  // Keep all four landings clear regardless of which exits exist — quest travel
+  // can drop a player in on any side, and an empty clearing costs nothing.
+  for (const side of ['west', 'east', 'north', 'south']) {
+    mustBeClear.push({ ...arrivalTile(side, W, H), r: 4 });
+  }
+
+  // Also protect the zone's authored spawn point, for the same reason.
+  if (zd.spawn) mustBeClear.push({ x: zd.spawn.x, y: zd.spawn.y, r: 4 });
+
+  // drop props standing in any protected spot before they can become collision
+  const blocksClearing = (p) => mustBeClear.some((c) => {
+    const pr = (p.cr ?? p.r * 0.6) / TILE;
+    return Math.hypot(p.x / TILE - c.x, p.y / TILE - c.y) < c.r + pr;
+  });
+  for (let i = props.length - 1; i >= 0; i--) {
+    const pr = props[i];
+    if (pr.solid && pr.type !== 'building' && blocksClearing(pr)) props.splice(i, 1);
   }
 
   // ---- solid from terrain --------------------------------------------------
   for (let i = 0; i < tiles.length; i++) if (SOLID.has(tiles[i])) solid[i] = 1;
   // props contribute collision
   for (const p of props) if (p.solid) markSolidCircle(solid, W, H, p.x, p.y, p.cr ?? p.r * 0.6);
+
+  // ---- carve the protected spots LAST, so nothing can re-block them ---------
+  for (const c of mustBeClear) {
+    for (let dy = -c.r; dy <= c.r; dy++) {
+      for (let dx = -c.r; dx <= c.r; dx++) {
+        if (dx * dx + dy * dy > c.r * c.r) continue;
+        const X = c.x + dx, Y = c.y + dy;
+        if (X < 1 || Y < 1 || X >= W - 1 || Y >= H - 1) continue;
+        solid[at(X, Y)] = 0;
+        if (SOLID.has(tiles[at(X, Y)])) set(X, Y, biome.road);
+      }
+    }
+  }
 
   // ---- spawn points --------------------------------------------------------
   if (zd.spawns?.length) {

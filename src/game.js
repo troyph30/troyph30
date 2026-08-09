@@ -15,6 +15,7 @@ import { TILE } from './world/tiles.js';
 import { dayNight } from './world/daynight.js';
 import { weather } from './world/weather.js';
 import { getZone, OPPOSITE, START_ZONE } from './data/zones.js';
+import { arrivalTile } from './world/generator.js';
 
 import { Player } from './entities/player.js';
 import { Enemy } from './entities/enemy.js';
@@ -141,6 +142,14 @@ export class Game {
     });
     bus.on('boss:summon', ({ boss, count }) => this.summonAdds(boss, count));
     bus.on('boss:phase', ({ phase }) => bus.emit(EV.TOAST, { text: phase.name, kind: 'bad' }));
+    // Accepting a quest takes you to it — the walk from the village to the
+    // objective is not the interesting part, and losing new players to it is
+    // worse than losing the journey.
+    bus.on(EV.QUEST_ACCEPT, ({ quest }) => {
+      const dest = this.quests.destinationOf(quest.id);
+      if (!dest || dest === this.player.zoneId) return;
+      setTimeout(() => this.travelTo(dest, `Traveling to ${getZone(dest).name}`), 550);
+    });
     bus.on(EV.LEVEL_UP, () => { this.save(); });
     bus.on(EV.QUEST_COMPLETE, () => this.save());
     bus.on(EV.DAILY_CLAIM, () => this.save());
@@ -179,14 +188,9 @@ export class Game {
     // place the player
     if (!keepPosition) {
       if (fromSide) {
-        const cx = Math.floor(z.w / 2), cy = Math.floor(z.h / 2);
-        const pos = {
-          west: { x: 7 * TILE, y: cy * TILE },
-          east: { x: (z.w - 8) * TILE, y: cy * TILE },
-          north: { x: cx * TILE, y: 7 * TILE },
-          south: { x: cx * TILE, y: (z.h - 8) * TILE },
-        }[fromSide];
-        this.player.x = pos.x; this.player.y = pos.y;
+        // same formula the generator used to guarantee this spot is standable
+        const t = arrivalTile(fromSide, z.w, z.h);
+        this.player.x = t.x * TILE + 8; this.player.y = t.y * TILE + 8;
       } else if (z.def.spawn) {
         this.player.x = z.def.spawn.x * TILE + 8;
         this.player.y = z.def.spawn.y * TILE + 8;
@@ -195,13 +199,11 @@ export class Game {
         this.player.y = (z.h / 2) * TILE + 40;
       }
     }
-    // never spawn inside geometry
-    let guard = 0;
-    while (world.isSolidAt(this.player.x, this.player.y) && guard++ < 200) {
-      this.player.x += rand.range(-TILE, TILE);
-      this.player.y += rand.range(-TILE, TILE);
-      this.player.x = clamp(this.player.x, TILE * 2, z.pxW - TILE * 2);
-      this.player.y = clamp(this.player.y, TILE * 2, z.pxH - TILE * 2);
+    // Safety net. Random nudging could wander into an enclosed pocket, so this
+    // is a ring search for the nearest tile the player's whole body fits in.
+    if (!this.playerFits(this.player.x, this.player.y)) {
+      const spot = this.findStandableNear(this.player.x, this.player.y);
+      if (spot) { this.player.x = spot.x; this.player.y = spot.y; }
     }
 
     this.camera.setBounds(z.pxW, z.pxH);
@@ -218,6 +220,57 @@ export class Game {
     world.markExplored(this.player.x, this.player.y, 8);
     this.transitioning = false;
     this.portalLock = true;
+  }
+
+  /** Fast-travel to a zone, landing on its guaranteed-clear arrival spot. */
+  travelTo(zoneId, message) {
+    if (!getZone(zoneId) || this.transitioning) return false;
+    this.transitioning = true;
+    audio.sfx('portal');
+    particles.burst(this.player.x, this.player.y - 12, 'teleport', { element: 'ICE', count: 26 });
+    if (message) bus.emit(EV.TOAST, { text: message, kind: 'good' });
+    setTimeout(() => {
+      this.enterZone(zoneId, { fromSide: 'west' });
+      particles.burst(this.player.x, this.player.y - 12, 'teleport', { element: 'ICE', count: 26 });
+    }, 260);
+    return true;
+  }
+
+  /** Does the player's collision box clear geometry at this position? */
+  playerFits(x, y, halfW = 5, halfH = 4) {
+    return !(
+      world.isSolidAt(x - halfW, y - halfH) || world.isSolidAt(x + halfW, y - halfH) ||
+      world.isSolidAt(x - halfW, y + halfH) || world.isSolidAt(x + halfW, y + halfH) ||
+      world.isSolidAt(x, y + halfH) || world.isSolidAt(x, y - halfH)
+    );
+  }
+
+  /** Nearest standable spot, searched outward ring by ring. */
+  findStandableNear(x, y, maxRings = 24) {
+    for (let r = 1; r <= maxRings; r++) {
+      for (let a = 0; a < r * 8; a++) {
+        const ang = (a / (r * 8)) * Math.PI * 2;
+        const nx = x + Math.cos(ang) * r * TILE;
+        const ny = y + Math.sin(ang) * r * TILE;
+        if (nx < TILE * 2 || ny < TILE * 2) continue;
+        if (nx > world.zone.pxW - TILE * 2 || ny > world.zone.pxH - TILE * 2) continue;
+        if (this.playerFits(nx, ny)) return { x: nx, y: ny };
+      }
+    }
+    return null;
+  }
+
+  /** Last-resort unstick, wired to the interact key when nothing else is near. */
+  unstick() {
+    const spot = this.findStandableNear(this.player.x, this.player.y);
+    if (spot) {
+      this.player.x = spot.x; this.player.y = spot.y;
+      this.camera.snap(this.player);
+      particles.burst(this.player.x, this.player.y - 10, 'teleport', { element: 'ICE' });
+      bus.emit(EV.TOAST, { text: 'Freed from the scenery', kind: 'good' });
+      return true;
+    }
+    return false;
   }
 
   checkPortals() {
@@ -566,7 +619,10 @@ export class Game {
       if (input.pressed('dodge')) this.player.tryDodge(ctx);
       if (input.pressed('potion')) this.player.usePotion();
       for (let i = 0; i < 5; i++) if (input.pressed('ability' + (i + 1))) this.castAbility(i);
-      if (input.pressed('interact')) this.interact();
+      if (input.pressed('interact')) {
+        if (this.interactTarget) this.interact();
+        else if (!this.playerFits(this.player.x, this.player.y)) this.unstick();
+      }
       this.handleClicks();
     }
 

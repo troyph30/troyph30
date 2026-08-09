@@ -157,6 +157,20 @@ export class QuestLog {
 
   progressOf(id) { return this.active.get(id)?.progress || []; }
 
+  /** Zone of the first unfinished objective, for quest travel. */
+  destinationOf(id) {
+    const entry = this.active.get(id);
+    const q = getQuest(id);
+    if (!entry || !q) return null;
+    for (let i = 0; i < q.objectives.length; i++) {
+      const o = q.objectives[i];
+      if (entry.progress[i] >= o.count) continue;
+      const zone = o.zone || (o.kind === 'reach' ? o.target : null);
+      if (zone) return zone;
+    }
+    return null;
+  }
+
   toJSON() {
     return {
       active: [...this.active.values()],
