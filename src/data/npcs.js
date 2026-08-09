@@ -33,9 +33,10 @@ export const NPCS = [
     id: 'questmaster', name: 'Elder Maren', role: 'Quest Master', icon: '📜',
     zone: 'bull_village', tile: { x: 44, y: 34 }, service: 'quests',
     look: { fur: '#8a8f98', outfit: 'robe', outfitColor: '#4a4f6b', hat: 'wizard', hatColor: '#39365e', horns: 'bull', hornColor: '#d9c19a', weapon: 'staff' },
-    greeting: 'The valley is restless. Perhaps you can help with that.',
+    greeting: 'The valley is restless. Perhaps you can help with that. The village is safe — the trouble starts east, through the gate.',
     lines: [
       'Take a contract. The board is never empty for long.',
+      'Follow the road east and you will find the forest. Slimes first — they are patient teachers.',
       'The Bear King has been sighted again in the north valley.',
       'Return at dawn, and the world will have changed a little.',
     ],

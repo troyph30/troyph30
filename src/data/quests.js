@@ -11,7 +11,7 @@ export const QUESTS = [
   {
     id: 'main_1', type: 'MAIN', name: 'First Steps', giver: 'questmaster', minLevel: 1,
     desc: 'Elder Maren wants to see what you can do. Clear out three slimes in the Pixel Forest.',
-    objectives: [{ kind: 'kill', target: 'slime', count: 3, label: 'Defeat Pixel Slimes' }],
+    objectives: [{ kind: 'kill', target: 'slime', count: 3, label: 'Defeat Pixel Slimes', where: 'Pixel Forest — east gate' }],
     rewards: { xp: 120, coins: 150, items: [{ id: 'p_hp_small', count: 3 }] },
     next: 'main_2',
   },
@@ -27,7 +27,7 @@ export const QUESTS = [
     desc: 'Scouts have not returned from Bear Valley. Go and see for yourself.',
     objectives: [
       { kind: 'reach', target: 'bear_valley', count: 1, label: 'Reach Bear Valley' },
-      { kind: 'kill', target: 'bear', count: 5, label: 'Defeat Valley Bears' },
+      { kind: 'kill', target: 'bear', count: 5, label: 'Defeat Valley Bears', where: 'Bear Valley' },
     ],
     rewards: { xp: 400, coins: 400, items: [{ id: 'a_leather' }, { id: 'm_silver', count: 2 }] },
     next: 'main_4',
@@ -35,7 +35,7 @@ export const QUESTS = [
   {
     id: 'main_4', type: 'MAIN', name: 'The Bear King', giver: 'questmaster', minLevel: 8, requires: 'main_3',
     desc: 'The valley will not be safe until its tyrant falls. He waits in the north.',
-    objectives: [{ kind: 'boss', target: 'bear_king', count: 1, label: 'Defeat the Bear King' }],
+    objectives: [{ kind: 'boss', target: 'bear_king', count: 1, label: 'Defeat the Bear King', where: 'north of Bear Valley' }],
     rewards: { xp: 2000, coins: 1500, items: [{ id: 'm_crystal', count: 3 }], title: 'Boss Slayer' },
     next: 'main_5',
   },
@@ -44,7 +44,7 @@ export const QUESTS = [
     desc: 'Something is stirring under the mountain. Follow it down.',
     objectives: [
       { kind: 'reach', target: 'dark_cave', count: 1, label: 'Enter the Dark Cave' },
-      { kind: 'kill', target: 'golem', count: 3, label: 'Defeat Stone Golems' },
+      { kind: 'kill', target: 'golem', count: 3, label: 'Defeat Stone Golems', where: 'Dark Cave' },
     ],
     rewards: { xp: 3000, coins: 2200, items: [{ id: 'r_fury' }] },
   },
@@ -53,7 +53,7 @@ export const QUESTS = [
   {
     id: 'side_claws', type: 'SIDE', name: 'Bear Hunter', giver: 'blacksmith', minLevel: 5, repeatable: true,
     desc: 'Grum needs claws for a commission. Bring back five.',
-    objectives: [{ kind: 'collect', target: 'q_bear_claw', count: 5, label: 'Collect Bear Claws' }],
+    objectives: [{ kind: 'collect', target: 'q_bear_claw', count: 5, label: 'Collect Bear Claws', where: 'drops from Valley Bears' }],
     rewards: { xp: 500, coins: 350, items: [{ id: 'm_silver', count: 2 }], title: 'Bear Hunter' },
   },
   {
@@ -79,7 +79,7 @@ export const QUESTS = [
   {
     id: 'daily_hunt', type: 'DAILY', name: 'Daily Hunt', giver: 'questmaster', minLevel: 1, daily: true,
     desc: 'Thin the local population. Any enemy counts.',
-    objectives: [{ kind: 'killAny', count: 12, label: 'Defeat enemies' }],
+    objectives: [{ kind: 'killAny', count: 12, label: 'Defeat enemies', where: 'anywhere outside the village' }],
     rewards: { xp: 600, coins: 500, items: [{ id: 'p_hp_small', count: 2 }] },
   },
   {

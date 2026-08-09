@@ -142,7 +142,12 @@ export class QuestLog {
       if (!q) continue;
       out.push({
         id: q.id, name: q.name, type: q.type,
-        lines: q.objectives.map((o, i) => `${o.label} ${entry.progress[i]}/${o.count}`),
+        lines: q.objectives.map((o, i) => {
+          const done = entry.progress[i] >= o.count;
+          const line = `${o.label} ${entry.progress[i]}/${o.count}`;
+          // point unfinished objectives at where they actually happen
+          return !done && o.where ? `${line}\n↳ ${o.where}` : line;
+        }),
         done: this.isComplete(q.id),
       });
       if (out.length >= limit) break;

@@ -215,7 +215,7 @@ export class HUD {
     if (key === this.last.tracker) return;
     this.last.tracker = key;
     this.el.tracker.innerHTML = list.map((q) =>
-      `<div class="qt"><b>${escapeHtml(q.name)}${q.done ? ' ✔' : ''}</b>${q.lines.map((l) => `<s>${escapeHtml(l)}</s>`).join('')}</div>`
+      `<div class="qt"><b>${escapeHtml(q.name)}${q.done ? ' ✔' : ''}</b>${q.lines.map((l) => `<s>${escapeHtml(l).replace(/\n/g, '<br>')}</s>`).join('')}</div>`
     ).join('');
   }
 

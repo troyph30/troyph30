@@ -2189,9 +2189,10 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       tile: { x: 44, y: 34 },
       service: "quests",
       look: { fur: "#8a8f98", outfit: "robe", outfitColor: "#4a4f6b", hat: "wizard", hatColor: "#39365e", horns: "bull", hornColor: "#d9c19a", weapon: "staff" },
-      greeting: "The valley is restless. Perhaps you can help with that.",
+      greeting: "The valley is restless. Perhaps you can help with that. The village is safe \u2014 the trouble starts east, through the gate.",
       lines: [
         "Take a contract. The board is never empty for long.",
+        "Follow the road east and you will find the forest. Slimes first \u2014 they are patient teachers.",
         "The Bear King has been sighted again in the north valley.",
         "Return at dawn, and the world will have changed a little."
       ]
@@ -8628,7 +8629,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       giver: "questmaster",
       minLevel: 1,
       desc: "Elder Maren wants to see what you can do. Clear out three slimes in the Pixel Forest.",
-      objectives: [{ kind: "kill", target: "slime", count: 3, label: "Defeat Pixel Slimes" }],
+      objectives: [{ kind: "kill", target: "slime", count: 3, label: "Defeat Pixel Slimes", where: "Pixel Forest \u2014 east gate" }],
       rewards: { xp: 120, coins: 150, items: [{ id: "p_hp_small", count: 3 }] },
       next: "main_2"
     },
@@ -8654,7 +8655,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       desc: "Scouts have not returned from Bear Valley. Go and see for yourself.",
       objectives: [
         { kind: "reach", target: "bear_valley", count: 1, label: "Reach Bear Valley" },
-        { kind: "kill", target: "bear", count: 5, label: "Defeat Valley Bears" }
+        { kind: "kill", target: "bear", count: 5, label: "Defeat Valley Bears", where: "Bear Valley" }
       ],
       rewards: { xp: 400, coins: 400, items: [{ id: "a_leather" }, { id: "m_silver", count: 2 }] },
       next: "main_4"
@@ -8667,7 +8668,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 8,
       requires: "main_3",
       desc: "The valley will not be safe until its tyrant falls. He waits in the north.",
-      objectives: [{ kind: "boss", target: "bear_king", count: 1, label: "Defeat the Bear King" }],
+      objectives: [{ kind: "boss", target: "bear_king", count: 1, label: "Defeat the Bear King", where: "north of Bear Valley" }],
       rewards: { xp: 2e3, coins: 1500, items: [{ id: "m_crystal", count: 3 }], title: "Boss Slayer" },
       next: "main_5"
     },
@@ -8681,7 +8682,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       desc: "Something is stirring under the mountain. Follow it down.",
       objectives: [
         { kind: "reach", target: "dark_cave", count: 1, label: "Enter the Dark Cave" },
-        { kind: "kill", target: "golem", count: 3, label: "Defeat Stone Golems" }
+        { kind: "kill", target: "golem", count: 3, label: "Defeat Stone Golems", where: "Dark Cave" }
       ],
       rewards: { xp: 3e3, coins: 2200, items: [{ id: "r_fury" }] }
     },
@@ -8694,7 +8695,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 5,
       repeatable: true,
       desc: "Grum needs claws for a commission. Bring back five.",
-      objectives: [{ kind: "collect", target: "q_bear_claw", count: 5, label: "Collect Bear Claws" }],
+      objectives: [{ kind: "collect", target: "q_bear_claw", count: 5, label: "Collect Bear Claws", where: "drops from Valley Bears" }],
       rewards: { xp: 500, coins: 350, items: [{ id: "m_silver", count: 2 }], title: "Bear Hunter" }
     },
     {
@@ -8737,7 +8738,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       minLevel: 1,
       daily: true,
       desc: "Thin the local population. Any enemy counts.",
-      objectives: [{ kind: "killAny", count: 12, label: "Defeat enemies" }],
+      objectives: [{ kind: "killAny", count: 12, label: "Defeat enemies", where: "anywhere outside the village" }],
       rewards: { xp: 600, coins: 500, items: [{ id: "p_hp_small", count: 2 }] }
     },
     {
@@ -9043,7 +9044,12 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
           id: q.id,
           name: q.name,
           type: q.type,
-          lines: q.objectives.map((o, i) => `${o.label} ${entry.progress[i]}/${o.count}`),
+          lines: q.objectives.map((o, i) => {
+            const done = entry.progress[i] >= o.count;
+            const line2 = `${o.label} ${entry.progress[i]}/${o.count}`;
+            return !done && o.where ? `${line2}
+\u21B3 ${o.where}` : line2;
+          }),
           done: this.isComplete(q.id)
         });
         if (out.length >= limit) break;
@@ -10398,7 +10404,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
       if (key === this.last.tracker) return;
       this.last.tracker = key;
       this.el.tracker.innerHTML = list.map(
-        (q) => `<div class="qt"><b>${escapeHtml(q.name)}${q.done ? " \u2714" : ""}</b>${q.lines.map((l) => `<s>${escapeHtml(l)}</s>`).join("")}</div>`
+        (q) => `<div class="qt"><b>${escapeHtml(q.name)}${q.done ? " \u2714" : ""}</b>${q.lines.map((l) => `<s>${escapeHtml(l).replace(/\n/g, "<br>")}</s>`).join("")}</div>`
       ).join("");
     }
     updateBossBar() {
