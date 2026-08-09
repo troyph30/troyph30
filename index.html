@@ -8,8 +8,13 @@
 <meta name="description" content="A pixel MMORPG where your NFT becomes a real animated character. Explore, fight, level up, and come back tomorrow. Playable free in your browser — no wallet required." />
 
 <!-- Link preview for Messenger / Discord / X / iMessage.
-     og:image must be an absolute URL; scrapers do not run JavaScript and do not
-     resolve relative paths. Change the host here if you deploy somewhere else. -->
+     og:image must be an ABSOLUTE url: scrapers do not run JavaScript and do not
+     resolve relative paths, so this cannot be derived at runtime.
+
+     >>> If you deploy anywhere other than GitHub Pages (Netlify, Vercel, itch,
+     >>> your own domain), change the host in the two image tags below to your
+     >>> live address, or the preview thumbnail will not load. That is the only
+     >>> place in the project that hardcodes a domain. -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Bulltoshi Pixel" />
 <meta property="og:title" content="BULLTOSHI PIXEL" />

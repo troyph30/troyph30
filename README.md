@@ -30,7 +30,16 @@ Opening `index.html` by double-clicking will not work — browsers block JavaScr
 `.github/workflows/pages.yml` publishes the game to GitHub Pages. It runs on merge to `main` and can
 also be triggered by hand from the Actions tab, and it enables Pages for you on the first run.
 
-**Be aware this is a profile repo**, so the published address is your user-level
+It is not the only option — the game is a plain static site, so **Netlify, Vercel, Cloudflare Pages,
+itch.io or any web host works with no build step**. A `netlify.toml` is included: connect the repo in
+Netlify, pick a branch, deploy. That route also publishes straight from a feature branch without
+merging, which leaves your github.io address alone.
+
+Whichever host you choose, if it is not GitHub Pages, update the two `og:image` / `twitter:image`
+tags in `index.html` to your live domain — that is the only hardcoded address in the project, and
+without it the link-preview thumbnail will not load.
+
+**Be aware this is a profile repo**, so the GitHub Pages address is your user-level
 `https://<user>.github.io/` — merging puts the game there. If you would rather keep that address for
 a profile site, move this project into its own repo and it will publish at
 `https://<user>.github.io/<repo>/` instead; nothing in the code assumes a base path.

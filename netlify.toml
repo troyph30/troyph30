@@ -1,0 +1,44 @@
+# Netlify config.
+#
+# The game is a static site with no build step, so there is nothing to compile —
+# Netlify just serves the repository root. Connect the repo in Netlify, pick a
+# branch, and deploy; no other settings are needed.
+#
+# Deploying here instead of GitHub Pages keeps your user-level github.io address
+# free, and Netlify can publish straight from a feature branch without merging.
+
+[build]
+  publish = "."
+  command = ""
+
+[build.environment]
+  # nothing to install; skip Netlify's dependency detection
+  NETLIFY_USE_YARN = "false"
+
+# Single-page entry: the game is one document, so anything unknown lands on it.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Source and styles change with every deploy — always revalidate.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/src/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
