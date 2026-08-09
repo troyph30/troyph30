@@ -31,6 +31,13 @@ browser wallet.
 Opening `index.html` by double-clicking will not work — browsers block JavaScript modules on
 `file://`. The page tells you so instead of showing a black screen.
 
+### One file, no setup at all
+
+`dist/bulltoshi-pixel.html` is the entire game inlined into a single document. **Download it and
+double-click it** — no server, no install, no network, and progress still saves. It is the version
+to hand to someone whose machine has neither Python nor Node. Rebuild it with
+`node build/build-single-file.mjs` (see [`build/`](build/README.md)).
+
 ### Sharing it
 
 `.github/workflows/pages.yml` publishes the game to GitHub Pages. It runs on merge to `main` and can
