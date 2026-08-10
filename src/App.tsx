@@ -20,6 +20,7 @@ export default function App() {
   const [booted, setBooted] = useState(false);
   const [phase, setPhase] = useState<Phase>('landing');
   const [pendingImage, setPendingImage] = useState('');
+  const [pendingNotice, setPendingNotice] = useState<string | null>(null);
   const [howItWorks, setHowItWorks] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -77,12 +78,14 @@ export default function App() {
         {!save && phase === 'upload' && (
           <UploadScreen
             onBack={() => setPhase('landing')}
-            onReady={(image) => {
-              setPendingImage(image.dataUrl);
+            onReady={(dataUrl, notice) => {
+              setPendingImage(dataUrl);
+              setPendingNotice(notice);
               setPhase('name');
             }}
             onSkip={() => {
               setPendingImage('');
+              setPendingNotice(null);
               setPhase('name');
             }}
           />
@@ -94,7 +97,9 @@ export default function App() {
             onBack={() => setPhase('upload')}
             onConfirm={(name) => {
               game.createPet(name, pendingImage);
+              if (pendingNotice) game.pushToast('Picture saved', 'info', pendingNotice);
               setPendingImage('');
+              setPendingNotice(null);
               setPhase('landing');
             }}
           />
@@ -138,7 +143,7 @@ export default function App() {
               [
                 '01',
                 'Upload your Bull',
-                'Pick your Bulltoshi image (PNG, JPG or WEBP, up to 10MB). It is resized in your browser and never sent anywhere.',
+                'Pick your Bulltoshi image (PNG, JPG or WEBP, up to 10MB). Your original file becomes the pet — it is never redrawn, and never sent anywhere.',
               ],
               [
                 '02',

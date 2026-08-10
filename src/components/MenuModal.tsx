@@ -5,7 +5,7 @@ import { MAX_NAME_LENGTH } from '../game/constants';
 import { dayNumber, formatDay, levelProgress, lifeStage, moodOf } from '../game/engine';
 import { ImageError, processImageFile } from '../game/image';
 import { ITEMS, ITEM_ORDER, SHOP_ORDER } from '../game/items';
-import { importSaveFile } from '../game/storage';
+import { fitImageForStorage, importSaveFile } from '../game/storage';
 import type { GameApi } from '../hooks/useGame';
 import type { SaveData, Settings } from '../game/types';
 import { Modal } from './Modal';
@@ -76,7 +76,15 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
     setError(null);
     try {
       const processed = await processImageFile(file);
-      game.updateImage(processed.dataUrl);
+      const fitted = await fitImageForStorage(processed.dataUrl);
+      // A full or unavailable store never blocks the swap — the original is
+      // shown for this session and the player is told it will not persist.
+      game.updateImage(fitted.failed || fitted.ephemeral ? processed.dataUrl : fitted.dataUrl);
+      if (fitted.failed || fitted.ephemeral) {
+        game.pushToast('Picture updated', 'info', "It can't be saved, so it lasts this session only.");
+      } else if (fitted.downscaled) {
+        game.pushToast('Picture saved', 'info', 'A smaller lossless copy was stored to fit.');
+      }
       setView('root');
     } catch (err) {
       setError(
@@ -390,7 +398,8 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
             Pet Picture
           </h3>
           <p className="note">
-            Swap in a different Bulltoshi image. It is processed on your device and never uploaded.
+            Swap in a different Bulltoshi image. Your file is used exactly as-is, on your device,
+            and never uploaded.
           </p>
           <button
             type="button"

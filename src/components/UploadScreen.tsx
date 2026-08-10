@@ -1,11 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import { ImageError, processImageFile, type ProcessedImage } from '../game/image';
+import { fitImageForStorage } from '../game/storage';
 import { Logo } from './Logo';
 
 interface UploadScreenProps {
   onBack: () => void;
-  onReady: (image: ProcessedImage) => void;
+  /** Receives the artwork exactly as it will be stored, plus any storage notice. */
+  onReady: (dataUrl: string, notice: string | null) => void;
   /** Lets players start without a picture if their file keeps failing. */
   onSkip: () => void;
 }
@@ -16,6 +18,45 @@ export function UploadScreen({ onBack, onReady, onSkip }: UploadScreenProps) {
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ProcessedImage | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  /**
+   * The original file is what becomes the pet. We only check that the browser
+   * can actually store it, and fall back to a smaller lossless copy if not.
+   */
+  const confirm = useCallback(
+    async (image: ProcessedImage) => {
+      setBusy(true);
+      try {
+        const fitted = await fitImageForStorage(image.dataUrl);
+        sound.play('select');
+
+        // Storage problems must never block play: fall back to showing the
+        // original in memory for this session rather than refusing the upload.
+        if (fitted.failed || fitted.ephemeral) {
+          onReady(
+            image.dataUrl,
+            fitted.failed
+              ? "Your browser has no room to save pictures, so your Bull's art will only last while this tab is open. Free up space, then re-add it from Menu → Settings."
+              : "This browser can't save data, so your Bull will only live while this tab is open.",
+          );
+          return;
+        }
+
+        onReady(
+          fitted.dataUrl,
+          fitted.downscaled
+            ? 'Your browser could not store the full-size file, so a smaller lossless copy of your Bull is saved instead.'
+            : null,
+        );
+      } catch {
+        setError("That image couldn't be prepared. Please try another file.");
+        sound.play('error');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [onReady],
+  );
 
   const handleFile = useCallback(async (file: File | undefined) => {
     if (!file) return;
@@ -97,21 +138,27 @@ export function UploadScreen({ onBack, onReady, onSkip }: UploadScreenProps) {
         ) : (
           <div className="preview">
             <div className="preview__frame">
-              <img className="preview__img" src={preview.dataUrl} alt="Your uploaded Bulltoshi" />
+              <img
+                className={`preview__img${
+                  Math.max(preview.width, preview.height) <= 192 ? ' preview__img--pixel' : ''
+                }`}
+                src={preview.dataUrl}
+                alt="Your uploaded Bulltoshi"
+              />
             </div>
             <p className="note" style={{ textAlign: 'center' }}>
               {preview.width}×{preview.height}px ·{' '}
-              {preview.hasTransparency ? 'transparent background' : 'solid background'} · stored
-              locally ({Math.max(1, Math.round(preview.bytes / 1024))}KB)
+              {preview.hasTransparency ? 'transparent background' : 'solid background'} ·{' '}
+              {Math.max(1, Math.round(preview.bytes / 1024))}KB
+              <br />
+              Your original file is used as-is — nothing is redrawn or re-encoded.
             </p>
             <div style={{ display: 'grid', gap: 8, width: '100%' }}>
               <button
                 type="button"
                 className="btn btn--primary btn--block"
-                onClick={() => {
-                  sound.play('select');
-                  onReady(preview);
-                }}
+                disabled={busy}
+                onClick={() => void confirm(preview)}
               >
                 Looks Good →
               </button>
@@ -137,8 +184,8 @@ export function UploadScreen({ onBack, onReady, onSkip }: UploadScreenProps) {
       </div>
 
       <p className="note" style={{ textAlign: 'center' }}>
-        🔒 Your image is read and resized in your browser. It is never uploaded to a server, and no
-        wallet connection is required — ever.
+        🔒 Your image stays exactly as you uploaded it and never leaves your device. No wallet
+        connection is required — ever.
       </p>
 
       <div style={{ display: 'flex', gap: 8 }}>

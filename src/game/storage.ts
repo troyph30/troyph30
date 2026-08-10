@@ -1,5 +1,6 @@
 import { SAVE_KEY, SAVE_VERSION, STAT_KEYS } from './constants';
 import { clamp, createNewPet } from './engine';
+import { downscaleLossless } from './image';
 import { ITEMS } from './items';
 import type { ItemId, SaveData, Settings } from './types';
 
@@ -169,6 +170,71 @@ export function writeSave(save: SaveData): WriteResult {
       };
     }
   }
+}
+
+/* ------------------------------------------------------------------ *
+ * Fitting the original artwork into storage
+ * ------------------------------------------------------------------ */
+
+const PROBE_KEY = '__tamapet_image_probe__';
+
+/** True when a value of this size can actually be written to localStorage. */
+function canStore(value: string): boolean {
+  const storage = getStorage();
+  if (!storage) return false;
+  try {
+    storage.setItem(PROBE_KEY, value);
+    storage.removeItem(PROBE_KEY);
+    return true;
+  } catch {
+    try {
+      storage.removeItem(PROBE_KEY);
+    } catch {
+      /* ignore */
+    }
+    return false;
+  }
+}
+
+export interface FittedImage {
+  dataUrl: string;
+  /** True when the browser could not hold the original and a smaller copy was kept. */
+  downscaled: boolean;
+  /** True when even the smallest copy would not fit; the pet is saved without art. */
+  failed: boolean;
+  /** True when localStorage is unavailable — the original is still used in-session. */
+  ephemeral: boolean;
+}
+
+/**
+ * Keeps the ORIGINAL uploaded image whenever it fits in localStorage.
+ * Only if the browser rejects it do we fall back to progressively smaller
+ * lossless copies, so the pet always shows the player's real artwork.
+ */
+export async function fitImageForStorage(dataUrl: string): Promise<FittedImage> {
+  if (!dataUrl) return { dataUrl: '', downscaled: false, failed: false, ephemeral: false };
+
+  if (!getStorage()) {
+    // Nothing can be persisted, but the original is perfect for this session.
+    return { dataUrl, downscaled: false, failed: false, ephemeral: true };
+  }
+
+  if (canStore(dataUrl)) {
+    return { dataUrl, downscaled: false, failed: false, ephemeral: false };
+  }
+
+  for (const dimension of [1600, 1024, 768, 512, 320]) {
+    try {
+      const smaller = await downscaleLossless(dataUrl, dimension);
+      if (smaller !== dataUrl && canStore(smaller)) {
+        return { dataUrl: smaller, downscaled: true, failed: false, ephemeral: false };
+      }
+    } catch {
+      // Try the next size down.
+    }
+  }
+
+  return { dataUrl: '', downscaled: false, failed: true, ephemeral: false };
 }
 
 export function clearSave(): void {

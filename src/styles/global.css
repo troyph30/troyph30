@@ -741,15 +741,16 @@ button {
   animation: level-pop 0.7s ease-in-out 3;
 }
 
+/* Mood and night-time are conveyed by the screen around the pet, never by
+   recolouring the uploaded artwork — the NFT is always shown as uploaded. */
 .pet[data-sleeping='true'] .pet__img,
 .pet[data-sleeping='true'] .pet__placeholder {
   animation: breathe 4.4s ease-in-out infinite;
-  filter: brightness(0.8) saturate(0.8) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6));
 }
 
-.pet[data-mood='SAD'] .pet__img,
-.pet[data-mood='SICK'] .pet__img {
-  filter: saturate(0.6) brightness(0.85) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+.pet[data-mood='SAD'],
+.pet[data-mood='SICK'] {
+  animation: mope 5s ease-in-out infinite;
 }
 
 .pet[data-stage='0'] { width: 62%; }
@@ -1698,6 +1699,11 @@ button {
   0%, 100% { transform: translateY(0) scaleY(1); }
   45% { transform: translateY(-7px) scaleY(1.015); }
   70% { transform: translateY(-2px) scaleY(0.99); }
+}
+
+@keyframes mope {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(4px) rotate(-1.5deg); }
 }
 
 @keyframes breathe {

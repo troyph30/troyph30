@@ -120,20 +120,30 @@ There is no database, no account, no server call, and no analytics anywhere in t
 
 ## How image upload works
 
+**The uploaded NFT image is the character. It is never redrawn, reinterpreted, regenerated or
+substituted.**
+
 1. The file is picked or dropped — **`<input type="file">` only, no network involved**.
 2. Type and size are validated (PNG/JPG/WEBP, ≤10MB, non-empty).
-3. `FileReader` → data URL → `Image` decode. A decode failure is reported as a corrupt image.
-4. The image is drawn to a `<canvas>` scaled to fit **512px on its longest side**, preserving the
-   aspect ratio and never upscaling. Alpha is sampled to detect transparency.
-5. It is re-encoded as WebP (quality 0.9, keeps transparency), falling back to PNG/JPEG on browsers
-   without WebP encoding, with a second downscale pass if the result is still large.
-6. The resulting data URL is stored in the save. A typical 4000×4000 NFT ends up around 20–60KB.
+3. `FileReader` → data URL. The image is decoded once **only to verify it opens and to read its
+   dimensions and transparency** — a throwaway canvas is used for that inspection and its output is
+   discarded.
+4. That original data URL — byte-for-byte the file you chose — is what gets stored in the save and
+   rendered as the pet. No resizing, no re-encoding, no filtering, no colour changes.
+5. The only exception is storage capacity: before saving, the app test-writes the image to
+   `localStorage`. If (and only if) the browser rejects it, progressively smaller **lossless PNG**
+   copies (1600 → 1024 → 768 → 512 → 320px, aspect preserved) are tried, and the player is told a
+   smaller copy was kept. If nothing fits, the pet is saved without art and says so.
 
 At display time the pet is rendered with `object-fit: contain` inside a square stage, so **portrait,
 landscape, tiny and huge images all fit without distortion**. Images with an opaque background get a
-subtle in-world frame; transparent PNGs are shown as-is on the screen background. The original
-artwork is never modified — all "pet mode" life (bobbing, chomping, jumping, sleeping, dirt, aura,
-particles) is CSS transforms and overlays on top of it.
+frame drawn *around* them with `outline`/`box-shadow` (never affecting the image box); transparent
+PNGs are shown as-is. Small pixel-art sources get `image-rendering: pixelated` so they stay crisp
+instead of blurry.
+
+All "pet mode" life — bobbing, chomping, jumping, sleeping, moping, dirt, aura, particles, night
+mode — is CSS transforms and separate overlay layers. **No CSS filter ever recolours, dims or
+desaturates the artwork itself.**
 
 You can swap the picture later in **Menu → Settings → Change Picture**.
 
