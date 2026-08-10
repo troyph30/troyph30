@@ -10,3 +10,6 @@ dist-ssr
 npm-debug.log*
 .vercel
 .netlify
+
+# Single-file build output
+dist-single
