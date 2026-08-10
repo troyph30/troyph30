@@ -1,0 +1,251 @@
+# 🐂 Bulltoshi TamaPet
+
+**"Your Bull. Your Pet. Your Journey."**
+
+Turn your Bulltoshi into a virtual pet. Upload your Bull. Give it a name. Raise it.
+
+A free, offline-friendly, retro virtual-pet game that runs entirely in the browser.
+
+> **No wallet. No accounts. No backend. No tokens. Nothing to sign.**
+> Your NFT image is read, resized and stored **on your device only** — it is never uploaded anywhere.
+
+---
+
+## Quick start
+
+```bash
+npm install     # install dependencies
+npm run dev     # http://localhost:5173
+npm run build   # production build -> dist/
+npm run preview # serve the production build locally
+```
+
+No environment variables. No API keys. No paid services. `dist/` is a plain static site.
+
+---
+
+## Folder structure
+
+```
+.
+├── index.html                  # App shell + <title> + meta
+├── package.json
+├── vite.config.ts
+├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
+├── vercel.json                 # Vercel static-SPA config
+├── netlify.toml                # Netlify static-SPA config
+├── public/
+│   ├── favicon.svg             # Original pixel-bull icon
+│   └── fonts/
+│       ├── press-start-2p-latin.woff2   # Self-hosted pixel font (OFL 1.1)
+│       └── OFL.txt                      # Font licence
+└── src/
+    ├── main.tsx                # React entry + ErrorBoundary
+    ├── App.tsx                 # Screen flow, modals, global settings
+    ├── audio/
+    │   └── sound.ts            # Web Audio synth: all SFX + music loop
+    ├── game/                   # Pure, testable game logic (no React)
+    │   ├── types.ts            # SaveData, Stats, Mood, LifeStage, items…
+    │   ├── constants.ts        # Decay rates, XP/coin tables, copy strings
+    │   ├── engine.ts           # Time progression, moods, levels, streaks
+    │   ├── storage.ts          # localStorage load/save/repair, export/import
+    │   ├── image.ts            # Client-side image validation + downscaling
+    │   ├── items.ts            # Inventory / shop item definitions
+    │   ├── achievements.ts     # Achievement definitions + unlock checks
+    │   └── events.ts           # Random events + idle chatter lines
+    ├── hooks/
+    │   └── useGame.ts          # The one place game state is mutated
+    ├── components/
+    │   ├── BootScreen.tsx      # Retro boot sequence
+    │   ├── Landing.tsx         # Hero + how-it-works
+    │   ├── UploadScreen.tsx    # Drag & drop / file picker + preview
+    │   ├── NameScreen.tsx      # Naming step
+    │   ├── Device.tsx          # The handheld: HUD, stage, stats, buttons
+    │   ├── PetStage.tsx        # Pet rendering, animations, particles
+    │   ├── StatBars.tsx        # Segmented stat meters
+    │   ├── MiniGame.tsx        # "Coin Rush" mini-game
+    │   ├── MenuModal.tsx       # Status / rename / inventory / shop / …
+    │   ├── Modal.tsx           # Accessible modal with focus trap
+    │   ├── Toasts.tsx, Logo.tsx, ErrorBoundary.tsx
+    └── styles/
+        └── global.css          # Whole design system (no CSS framework)
+```
+
+---
+
+## What's in the game
+
+| System | Details |
+| --- | --- |
+| **Stats** | Hunger, Energy, Happiness, Hygiene (0–100), drifting in real time |
+| **Actions** | Feed (free hay or inventory food), Play (mini-game), Clean, Sleep/Wake |
+| **Moods** | Ecstatic, Happy, Normal, Bored, Sad, Sick, Sleepy — derived from stats |
+| **Life stages** | Baby Bull → Young Bull → Bull → Legendary Bull (size + aura change, art never does) |
+| **Progression** | XP, levels, Bull Coins, 12 achievements, daily bonus, day streak |
+| **Mini-game** | Coin Rush: tap coins and gems, dodge bombs, 20 seconds |
+| **Inventory** | Apple, Carrot, Treat, Golden Apple, Energy Drink, Soap, Toy Ball + shop |
+| **Life** | Idle speech bubbles, random events, dirt overlay, night mode, particles |
+| **Offline** | Stats progress while you're away — gently, and floored so a pet is never lost |
+| **Backup** | Export / import your pet as a JSON file |
+
+**Bull Coins are an in-game currency only.** They are not crypto, cannot be bought, and have no
+value outside this game.
+
+---
+
+## Where game state is stored
+
+Everything lives in **one `localStorage` key**: `bulltoshi-tamapet:save:v1`.
+
+The save is a single JSON object (`SaveData` in `src/game/types.ts`) holding the pet name, the
+image data URL, creation time, `lastUpdated` timestamp, the four stats, sleeping flag, XP, level,
+coins, inventory, achievements, counters, streak/last-login date, and settings.
+
+- **Writes:** every player action saves immediately; passive stat drift is throttled to one write
+  per 15s, plus a write when the tab is hidden or closed (`visibilitychange` / `pagehide`).
+- **Offline progression:** on load, `catchUpOffline()` compares `lastUpdated` to now and applies
+  decay at **55% rate**, capped at **16 effective hours** and floored at **12** per stat. A month
+  away leaves a hungry, sad bull — never a dead one. Sleeping pets recover energy while away.
+- **Robustness:** unreadable JSON is discarded with a friendly message; partially-invalid saves are
+  repaired field-by-field (`normaliseSave`) rather than thrown away; future-dated timestamps are
+  clamped. If `localStorage` is unavailable (private mode, blocked cookies) the game still runs for
+  the session and says so. If the quota is full, the save is retried without the image, and the
+  player is told.
+- **Reset** requires a confirmation screen. **Export/Import** (Menu → Settings) writes/reads a
+  `bulltoshi-tamapet-<name>.json` file so a browser-data wipe doesn't cost you your bull.
+
+There is no database, no account, no server call, and no analytics anywhere in this app.
+
+---
+
+## How image upload works
+
+1. The file is picked or dropped — **`<input type="file">` only, no network involved**.
+2. Type and size are validated (PNG/JPG/WEBP, ≤10MB, non-empty).
+3. `FileReader` → data URL → `Image` decode. A decode failure is reported as a corrupt image.
+4. The image is drawn to a `<canvas>` scaled to fit **512px on its longest side**, preserving the
+   aspect ratio and never upscaling. Alpha is sampled to detect transparency.
+5. It is re-encoded as WebP (quality 0.9, keeps transparency), falling back to PNG/JPEG on browsers
+   without WebP encoding, with a second downscale pass if the result is still large.
+6. The resulting data URL is stored in the save. A typical 4000×4000 NFT ends up around 20–60KB.
+
+At display time the pet is rendered with `object-fit: contain` inside a square stage, so **portrait,
+landscape, tiny and huge images all fit without distortion**. Images with an opaque background get a
+subtle in-world frame; transparent PNGs are shown as-is on the screen background. The original
+artwork is never modified — all "pet mode" life (bobbing, chomping, jumping, sleeping, dirt, aura,
+particles) is CSS transforms and overlays on top of it.
+
+You can swap the picture later in **Menu → Settings → Change Picture**.
+
+---
+
+## How sound works
+
+All audio is **generated at runtime with the Web Audio API** — there are no audio files in this
+repo, and nothing copyrighted is used.
+
+- `src/audio/sound.ts` holds a small synth: each effect (`click`, `feed`, `eat`, `clean`, `bubble`,
+  `sleep`, `wake`, `levelup`, `coin`, `error`, `notify`, `boot`, …) is a list of oscillator tones
+  with frequency glides and gain envelopes.
+- The `AudioContext` is created **lazily and only after a real user gesture** (`sound.unlock()` is
+  wired to the first `pointerdown`/`keydown`), so autoplay policies are never violated and no
+  console warnings appear. If audio is unavailable entirely, every call is a no-op and the game
+  plays on.
+- The mini-game uses `playPitched()` so the blip rises with your combo.
+- **Music** is an optional sparse four-bar loop scheduled against the audio clock (not `setInterval`
+  timing) so it doesn't drift. **Sound effects default ON, music defaults OFF.**
+- Toggle sound from the device footer, and both from **Menu → Settings**. Preferences persist.
+
+---
+
+## Accessibility & responsiveness
+
+- Mobile-first layout; the device fills a phone screen and centres on desktop/tablet. No horizontal
+  scrolling at 320px. Safe-area insets are respected on notched phones.
+- All controls are real `<button>`s with ≥44px touch targets, visible focus rings, and labels.
+- Stat meters use `role="meter"` with `aria-valuenow`, and low stats are flagged with colour **and**
+  text, never colour alone.
+- Modals trap focus, close on Escape, and restore focus on exit.
+- `prefers-reduced-motion` is honoured, plus an in-game Reduced Motion toggle and a Scanlines
+  toggle.
+
+---
+
+## Deploying
+
+### Vercel
+
+1. Push this repo to GitHub.
+2. **Vercel → Add New → Project → Import** the repo.
+3. Framework preset: **Vite** (auto-detected). Build command `npm run build`, output directory
+   `dist`. `vercel.json` already sets this plus SPA rewrites and asset caching.
+4. Deploy. No environment variables are needed.
+
+Or from the CLI:
+
+```bash
+npm i -g vercel
+vercel        # preview deploy
+vercel --prod # production deploy
+```
+
+### Netlify
+
+1. **Netlify → Add new site → Import an existing project** and pick the repo.
+2. `netlify.toml` sets build command `npm run build`, publish directory `dist`, and the SPA
+   redirect. Deploy.
+
+Or from the CLI:
+
+```bash
+npm i -g netlify-cli
+npm run build
+netlify deploy --prod --dir=dist
+```
+
+Any other static host (GitHub Pages, Cloudflare Pages, S3) works too — just serve `dist/` and route
+unknown paths to `index.html`.
+
+---
+
+## Adding optional Solana wallet verification later
+
+The game is deliberately built so that wallet code is **additive and removable**. Nothing in
+`src/game/` or `src/hooks/useGame.ts` knows what a wallet is, and the pet's appearance comes from
+the uploaded image, not from any API. A placeholder button already lives in **Menu → Settings →
+Bulltoshi Ownership**.
+
+If you ever want it:
+
+1. Install the wallet adapter:
+   ```bash
+   npm i @solana/wallet-adapter-react @solana/wallet-adapter-react-ui \
+         @solana/wallet-adapter-wallets @solana/web3.js
+   ```
+2. Wrap `<App />` in `ConnectionProvider` / `WalletProvider` / `WalletModalProvider` in
+   `src/main.tsx`. Keep the providers optional — the app must still render if they're removed.
+3. Replace the disabled button in `MenuModal.tsx` with a `<WalletMultiButton />`, still inside
+   Settings so it can never block play.
+4. Verify ownership **read-only**: after connect, fetch the wallet's token accounts
+   (`getParsedTokenAccountsByOwner`) or ask an indexer (Helius/Metaplex DAS) whether it holds a mint
+   from the Bulltoshi collection, then store a `verified: true` flag in the save and show a badge.
+5. If you want proof of control rather than just a connection, use `signMessage` with a plain,
+   human-readable string — a wallet **signature**, never a transaction.
+
+Non-negotiables to keep: never gate gameplay behind a wallet, never request a transaction or
+approval, never ask for a seed phrase, and keep the connect step opt-in and inside Settings.
+
+---
+
+## Tech
+
+React 18 + Vite 5 + TypeScript (strict). No CSS framework, no state library, no backend, no
+tracking — three runtime dependencies in total (`react`, `react-dom`, and the Vite React plugin at
+build time).
+
+## Credits & legal
+
+Original game, artwork, UI and sound. **Not affiliated with, endorsed by, or derived from any
+existing virtual-pet brand** — no third-party logos, characters, sprites or sound effects are used.
+The pixel typeface is *Press Start 2P* by CodeMan38, self-hosted under the
+[SIL Open Font License 1.1](public/fonts/OFL.txt).
