@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Logo } from './Logo';
-
 const LINES = [
-  '> BOOTING TAMAPET OS...',
-  '> LOADING PET CORE......OK',
-  '> SOUND CHIP............OK',
-  '> READY.',
+  'BT-01 SYSTEM CHECK',
+  'PET CORE .......... OK',
+  'SOUND CHIP ........ OK',
+  'READY',
 ];
 
 interface BootScreenProps {
@@ -36,26 +34,25 @@ export function BootScreen({ onDone, tagline }: BootScreenProps) {
 
   return (
     <div className="boot" role="status" aria-live="polite">
-      <Logo showSub={false} />
-      <div className="boot__lines">
-        {LINES.slice(0, step).map((line) => (
-          <div className="boot__line" key={line}>
-            {line}
-          </div>
-        ))}
-        <span className="boot__cursor">_</span>
+      <div className="boot__screen">
+        <div className="boot__lines">
+          {LINES.slice(0, step).map((line) => (
+            <div key={line}>{line}</div>
+          ))}
+          <span className="boot__cursor">_</span>
+        </div>
+        <div
+          className="boot__bar"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+          aria-label="Loading"
+        >
+          <div className="boot__fill" style={{ width: `${progress}%` }} />
+        </div>
       </div>
-      <div
-        className="boot__bar"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progress}
-        aria-label="Loading"
-      >
-        <div className="boot__fill" style={{ width: `${progress}%`, transitionDuration: '1.5s' }} />
-      </div>
-      <p className="logo__sub">{tagline}</p>
+      <p className="boot__tagline">{tagline}</p>
     </div>
   );
 }

@@ -15,18 +15,11 @@ interface PetStageProps {
   paused?: boolean;
 }
 
-const FOOD_ICONS = ['🍎', '🌾', '🥕', '🍪'];
-const AURA_BY_STAGE = [
-  'rgba(20, 241, 149, 0.18)',
-  'rgba(20, 241, 149, 0.26)',
-  'rgba(153, 69, 255, 0.3)',
-  'rgba(255, 210, 63, 0.38)',
-];
-
 interface Particle {
   id: string;
   kind: 'food' | 'bubble' | 'sparkle' | 'zzz' | 'heart';
-  icon: string;
+  /** Only the sleep Zs carry text; the rest are drawn in CSS. */
+  text?: string;
   left: number;
   top: number;
   delay: number;
@@ -37,9 +30,9 @@ function makeParticles(action: PetAction, sleeping: boolean): Particle[] {
     return [0, 1, 2].map((i) => ({
       id: `z${i}`,
       kind: 'zzz' as const,
-      icon: i === 0 ? 'Z' : i === 1 ? 'ZZ' : 'ZZZ',
+      text: i === 0 ? 'Z' : i === 1 ? 'ZZ' : 'ZZZ',
       left: 58 + i * 4,
-      top: 28 - i * 4,
+      top: 26 - i * 4,
       delay: i * 0.9,
     }));
   }
@@ -49,17 +42,15 @@ function makeParticles(action: PetAction, sleeping: boolean): Particle[] {
       return Array.from({ length: 5 }, (_, i) => ({
         id: `f${i}`,
         kind: 'food' as const,
-        icon: FOOD_ICONS[i % FOOD_ICONS.length],
-        left: 28 + Math.random() * 44,
-        top: 34 + Math.random() * 22,
+        left: 30 + Math.random() * 40,
+        top: 36 + Math.random() * 20,
         delay: i * 0.22,
       }));
     case 'clean':
       return Array.from({ length: 9 }, (_, i) => ({
         id: `b${i}`,
         kind: 'bubble' as const,
-        icon: '🫧',
-        left: 15 + Math.random() * 70,
+        left: 18 + Math.random() * 64,
         top: 55 + Math.random() * 25,
         delay: i * 0.12,
       }));
@@ -67,20 +58,18 @@ function makeParticles(action: PetAction, sleeping: boolean): Particle[] {
       return Array.from({ length: 10 }, (_, i) => ({
         id: `s${i}`,
         kind: 'sparkle' as const,
-        icon: i % 2 === 0 ? '✨' : '⭐',
-        left: 10 + Math.random() * 80,
-        top: 15 + Math.random() * 65,
+        left: 12 + Math.random() * 76,
+        top: 18 + Math.random() * 60,
         delay: i * 0.08,
       }));
     case 'play':
     case 'happy':
-      return Array.from({ length: 5 }, (_, i) => ({
+      return Array.from({ length: 4 }, (_, i) => ({
         id: `h${i}`,
-        kind: 'heart' as const,
-        icon: i % 2 === 0 ? '💚' : '✨',
-        left: 22 + Math.random() * 56,
-        top: 32 + Math.random() * 26,
-        delay: i * 0.14,
+        kind: i % 2 === 0 ? ('heart' as const) : ('sparkle' as const),
+        left: 26 + Math.random() * 48,
+        top: 34 + Math.random() * 22,
+        delay: i * 0.16,
       }));
     default:
       return [];
@@ -145,11 +134,6 @@ export function PetStage({
         data-stage={stageIdx}
         data-sleeping={save.sleeping ? 'true' : 'false'}
       >
-        <span
-          className="pet__aura"
-          aria-hidden="true"
-          style={{ ['--aura-color' as string]: AURA_BY_STAGE[stageIdx] }}
-        />
         {save.image ? (
           <PetRenderer
             key={save.image.length}
@@ -182,7 +166,7 @@ export function PetStage({
           style={{ left: `${p.left}%`, top: `${p.top}%`, animationDelay: `${p.delay}s` }}
           aria-hidden="true"
         >
-          {p.icon}
+          {p.text}
         </span>
       ))}
 

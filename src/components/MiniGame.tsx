@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import { MINIGAME_DURATION_MS } from '../game/constants';
+import { Icon, type IconName } from '../components/Icon';
 
 interface MiniGameProps {
   petName: string;
@@ -23,7 +24,7 @@ interface Target {
   ttl: number;
 }
 
-const ICON: Record<TargetKind, string> = { coin: '🪙', gem: '💎', bomb: '💣' };
+const ICON: Record<TargetKind, IconName> = { coin: 'coin', gem: 'star', bomb: 'alert' };
 const POINTS: Record<TargetKind, number> = { coin: 1, gem: 3, bomb: -2 };
 
 let targetId = 0;
@@ -174,10 +175,10 @@ export function MiniGame({ petName, onFinish, onCancel, reducedMotion }: MiniGam
               }
             }}
             aria-label={
-              t.kind === 'bomb' ? 'Bomb — avoid' : t.kind === 'gem' ? 'Gem, 3 points' : 'Coin, 1 point'
+              t.kind === 'bomb' ? 'Bomb — avoid' : t.kind === 'gem' ? 'Star, 3 points' : 'Coin, 1 point'
             }
           >
-            {ICON[t.kind]}
+            <Icon name={ICON[t.kind]} size={t.kind === 'gem' ? 15 : 17} />
           </button>
         ))}
 
@@ -185,7 +186,7 @@ export function MiniGame({ petName, onFinish, onCancel, reducedMotion }: MiniGam
         <div className="minigame__overlay">
           <h3 className="minigame__title">COIN RUSH</h3>
           <p className="minigame__text">
-            Tap coins and gems. Dodge the bombs. {petName.toUpperCase()} is watching!
+            Tap coins and stars. Dodge the bombs. {petName.toUpperCase()} is watching.
           </p>
           <div className="minigame__count" aria-live="assertive">
             {countdown > 0 ? countdown : 'GO!'}

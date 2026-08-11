@@ -60,8 +60,10 @@ No environment variables. No API keys. No paid services. `dist/` is a plain stat
     ├── hooks/
     │   └── useGame.ts          # The one place game state is mutated
     ├── components/
-    │   ├── BootScreen.tsx      # Retro boot sequence
-    │   ├── Landing.tsx         # Hero + how-it-works
+    │   ├── DeviceShell.tsx     # The physical case every screen renders inside
+    │   ├── Icon.tsx            # Hand-plotted 12x12 pixel icon set (no emoji)
+    │   ├── BootScreen.tsx      # Power-on self test
+    │   ├── Landing.tsx         # The unit, powered on and empty
     │   ├── UploadScreen.tsx    # Drag & drop / file picker + preview
     │   ├── NameScreen.tsx      # Naming step
     │   ├── Device.tsx          # The handheld: HUD, stage, stats, buttons
@@ -154,6 +156,35 @@ You can swap the picture later in **Menu → Settings → Change Picture**.
 
 ---
 
+## Design
+
+The interface is **one physical object**, not a set of pages. Every screen — empty unit, cartridge
+load, naming, the game itself — renders inside the same `DeviceShell`, and the case never changes
+size between them, so it reads as something you're holding.
+
+Three rules keep it coherent:
+
+1. **The case is plastic.** Flat colour, mechanical bevels, hard inner corners, a moulding seam, four
+   bezel screws, a drilled speaker grille, a silkscreened brand plate. No floating cards, no glass,
+   no decorative gradients — the only gradients left are physical lighting (bezel, LED, backlight
+   falloff).
+2. **The screen is monochrome.** Everything drawn on the LCD is one phosphor green. That means **the
+   Bull is the only colour in the display**, and therefore always the subject. Warnings are the one
+   exception, in amber-red.
+3. **Colour on the case is printed.** Silkscreen inks in small amounts: a vermillion accent, brass
+   for currency and XP, and one muted chip under each key so the four actions are distinguishable
+   without turning the deck into a rainbow.
+
+**No emoji anywhere.** All icons are hand-plotted 12×12 pixel grids in `Icon.tsx`, rendered as
+run-length SVG rects that inherit `currentColor`. Emoji render differently on every platform and
+make a bespoke device look like a web page.
+
+Typography is the pixel face for all chrome and a monospace for prose, kept small and dense. Body
+copy sits at 10–11px rather than the oversized text a landing page would use — this is an
+instrument panel, not a pitch.
+
+---
+
 ## How the pet animates
 
 A flat PNG has no bones, so the pet is **rigged at runtime** rather than simply moved around.
@@ -167,9 +198,19 @@ discarded unless a real subject survives it.
 
 **2. State machine (`src/pet/animation.ts`).** Twelve states — IDLE, FEED, EAT, PLAY, SLEEP, WAKE,
 CLEAN, HAPPY, SAD, HUNGRY, SICK, LEVEL_UP. Actions queue (FEED → EAT → HAPPY) and always fall back
-to the state implied by the pet's stats, so it can't get stuck. IDLE randomly schedules
-sub-behaviours — look left, look right, hop, stretch, shuffle, perk up, rest — with real pauses
-between them, plus independent blink timing (occasionally a double blink).
+to the state implied by the pet's stats, so it can't get stuck.
+
+Resting states layer an **idle behaviour** on top, picked from a weighted registry
+(`IDLE_BEHAVIOURS`): settle, look around, double-take, sniff, ear-flick, weight-shift, head-tilt,
+stretch, hop, shake-off, yawn, droop, perk-up. Each is a single object with a weight, a duration
+range, an optional `when` gate (yawning only when tired) and an `apply(pose, ctx)` function — so
+**adding a new behaviour is one entry in that array**, with no changes anywhere else. Resting states
+also carry a tempo: a hungry bull fidgets every 1.4s, a sad one every 4s.
+
+The goal is the illusion, not the mechanism, so the motion is deliberately restrained: amplitudes
+are small, timing is asymmetric (lids close faster than they open, inhale is quicker than exhale),
+pauses are real, and a layer of value noise means nothing is ever perfectly periodic or perfectly
+still. Blinks vary in length and depth, occasionally doubling, and slow down when energy is low.
 
 **3. Rendering (`src/pet/PetRenderer.tsx`).** Each frame the artwork is cut into 26 horizontal
 bands, and **every band gets its own offset and scale**, so the character genuinely deforms:

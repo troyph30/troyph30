@@ -15,7 +15,7 @@ interface PetRendererProps {
 }
 
 /** Horizontal slices used to deform the body. More = smoother, but costlier. */
-const BANDS = 26;
+const BANDS = 34;
 /** Room around the artwork for hops and sways, as a fraction of its size. */
 const PAD = 0.12;
 const MIN_FRAME_MS = 1000 / 40;
@@ -47,10 +47,12 @@ function drawFrame(
   const headTop = subject.y;
   const headSpan = Math.max(1, headLine - headTop);
 
+  // Smoothstep rather than a power curve: the head's influence fades in and
+  // out gradually, so the neck bends instead of looking sliced.
   const headWeight = (y: number) => {
     if (y >= headLine) return 0;
     const t = 1 - (y - headTop) / headSpan;
-    return t * t; // strongest at the crown, fading to nothing at the neck
+    return t * t * (3 - 2 * t);
   };
 
   const yMap = (y: number) => {
@@ -89,13 +91,18 @@ function drawFrame(
     const rowT = (y - subject.y) / subject.h;
     const head = headWeight(y);
     const dx =
-      pose.lean * (1 - rowT) * (1 - rowT) * (subject.w * 0.09) +
-      pose.headTurn * head * (subject.w * 0.075) +
+      pose.lean * (1 - rowT) * (1 - rowT) * (subject.w * 0.07) +
+      pose.headTurn * head * (subject.w * 0.045) +
       pose.wobble * Math.sin(seconds * pose.wobbleSpeed * 4 + rowT * 3.2) +
       pose.shiver * Math.sin(seconds * 46 + rowT * 9) +
       pose.drift;
     return { dx, rowT };
   };
+
+  // Pixel art is drawn without smoothing, so fractional offsets would make the
+  // grid shimmer. Snapping keeps it crisp — and stepped motion is how pixel
+  // animation is supposed to look anyway.
+  const snap = rig.pixelArt ? (n: number) => Math.round(n) : (n: number) => n;
 
   for (let i = 0; i < BANDS; i++) {
     const sy = subject.y + i * bandHeight;
@@ -113,8 +120,8 @@ function drawFrame(
       sy,
       rig.width,
       sh,
-      padX + centerX + (0 - centerX + dx) * totalScaleX,
-      padY + y0,
+      snap(padX + centerX + (0 - centerX + dx) * totalScaleX),
+      snap(padY + y0),
       rig.width * totalScaleX,
       destH,
     );

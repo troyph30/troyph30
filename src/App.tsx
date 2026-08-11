@@ -8,6 +8,7 @@ import { Modal } from './components/Modal';
 import { NameScreen } from './components/NameScreen';
 import { Toasts } from './components/Toasts';
 import { UploadScreen } from './components/UploadScreen';
+import { Icon } from './components/Icon';
 import { STAT_LABELS } from './game/constants';
 import { formatDuration } from './game/engine';
 import type { StatKey } from './game/types';
@@ -60,13 +61,13 @@ export default function App() {
 
   return (
     <div className="app">
-      <div className={`stack${!save ? ' stack--wide' : ''}`}>
+      <div className="stack">
         {game.storageNotice && (
           <div className="banner" role="status">
-            <span aria-hidden="true">💾</span>
+            <Icon name="alert" size={11} />
             <span style={{ flex: 1 }}>{game.storageNotice}</span>
             <button type="button" onClick={game.dismissStorageNotice} aria-label="Dismiss">
-              ✕
+              <Icon name="close" size={9} />
             </button>
           </div>
         )}
@@ -114,8 +115,12 @@ export default function App() {
               playing={playing}
               setPlaying={setPlaying}
             />
-            <p className="footer-note">
-              Free · no wallet · no accounts · your image stays on your device
+            <p className="colophon">
+              <span>NO WALLET</span>
+              <span>·</span>
+              <span>NO ACCOUNTS</span>
+              <span>·</span>
+              <span>STAYS ON YOUR DEVICE</span>
             </p>
           </>
         )}
@@ -138,35 +143,16 @@ export default function App() {
             </button>
           }
         >
-          <div className="steps">
+          <div className="manual">
             {[
-              [
-                '01',
-                'Upload your Bull',
-                'Pick your Bulltoshi image (PNG, JPG or WEBP, up to 10MB). Your original file becomes the pet — it is never redrawn, and never sent anywhere.',
-              ],
-              [
-                '02',
-                'Name your pet',
-                'Anything from 1 to 16 characters. You can rename your bull whenever you like.',
-              ],
-              [
-                '03',
-                'Raise it',
-                'Feed, play, clean and let it sleep. Every action earns XP, levels and Bull Coins.',
-              ],
-              [
-                '04',
-                'Keep it alive',
-                'Stats drift while you are away — gently. Come back daily for streak rewards and watch your bull grow through four life stages.',
-              ],
-            ].map(([num, title, body]) => (
-              <div className="step" key={num}>
-                <span className="step__num">{num}</span>
-                <span>
-                  <h3 className="step__title">{title}</h3>
-                  <p className="step__body">{body}</p>
-                </span>
+              ['LOAD', 'Drop in your Bulltoshi image. PNG, JPG or WEBP, up to 10MB. It stays on your device — your original file becomes the pet, untouched.'],
+              ['NAME', '1 to 16 characters. Rename it whenever you like from the menu.'],
+              ['RAISE', 'Feed, play, clean, sleep. Every action earns XP, levels and Bull Coins.'],
+              ['RETURN', 'Stats drift while you are away, gently. Come back daily for the streak and watch your Bull grow through four stages.'],
+            ].map(([label, body]) => (
+              <div className="manual__row" key={label}>
+                <span className="manual__label">{label}</span>
+                <p className="manual__body">{body}</p>
               </div>
             ))}
           </div>
@@ -188,16 +174,14 @@ export default function App() {
           }
         >
           <div style={{ textAlign: 'center', display: 'grid', gap: 10 }}>
-            <span style={{ fontSize: 42 }} aria-hidden="true">
-              🎁
-            </span>
-            <h3 className="panel__title" style={{ margin: 0 }}>
-              Your bull missed you.
-            </h3>
-            <p className="note">
-              +{game.dailyReward.xp} XP · +{game.dailyReward.coins} Bull Coins
+            <Icon name="flame" size={30} style={{ margin: '0 auto', color: 'var(--accent)' }} />
+            <h3 className="panel__title">Your Bull missed you</h3>
+            <p className="reward">
+              +{game.dailyReward.xp} XP · +{game.dailyReward.coins} COINS
             </p>
-            <p className="logo__sub">🔥 {game.dailyReward.streak} DAY STREAK</p>
+            <p className="panel__title" style={{ color: 'var(--brass)' }}>
+              {game.dailyReward.streak} DAY STREAK
+            </p>
             {game.dailyReward.streakReset && (
               <p className="note">Your streak restarted — visit daily to build it back up.</p>
             )}
@@ -264,12 +248,8 @@ export default function App() {
           }
         >
           <div style={{ textAlign: 'center', display: 'grid', gap: 10 }}>
-            <span style={{ fontSize: 46 }} aria-hidden="true">
-              {game.achievement.icon}
-            </span>
-            <h3 className="panel__title" style={{ margin: 0 }}>
-              {game.achievement.name}
-            </h3>
+            <Icon name="trophy" size={28} style={{ margin: '0 auto', color: 'var(--brass)' }} />
+            <h3 className="panel__title">{game.achievement.name}</h3>
             <p className="note">{game.achievement.hint}</p>
           </div>
         </Modal>

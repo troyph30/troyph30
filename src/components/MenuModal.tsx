@@ -7,8 +7,34 @@ import { ImageError, processImageFile } from '../game/image';
 import { ITEMS, ITEM_ORDER, SHOP_ORDER } from '../game/items';
 import { fitImageForStorage, importSaveFile } from '../game/storage';
 import type { GameApi } from '../hooks/useGame';
-import type { SaveData, Settings } from '../game/types';
+import type { ItemId, SaveData, Settings } from '../game/types';
+import { Icon, type IconName } from './Icon';
 import { Modal } from './Modal';
+
+const ITEM_ICON: Record<ItemId, IconName> = {
+  apple: 'apple',
+  carrot: 'carrot',
+  treat: 'cookie',
+  goldenApple: 'star',
+  energyDrink: 'drink',
+  soap: 'soap',
+  toyBall: 'ball',
+};
+
+const ACH_ICON: Record<string, IconName> = {
+  firstFeed: 'apple',
+  firstPlay: 'ball',
+  firstClean: 'drop',
+  firstSleep: 'moon',
+  level5: 'star',
+  level10: 'star',
+  streak7: 'flame',
+  streak30: 'flame',
+  interactions100: 'heart',
+  legendary: 'trophy',
+  coinHoarder: 'coin',
+  arcadeAce: 'ball',
+};
 
 type View =
   | 'root'
@@ -155,7 +181,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
     <Modal key={view} title={TITLES[view]} onClose={onClose} footer={footer}>
       {error && (
         <p className="error-msg" role="alert">
-          <span aria-hidden="true">⚠️</span> {error}
+          <Icon name="alert" size={11} /> {error}
         </p>
       )}
 
@@ -163,29 +189,25 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
         <div className="menu-list">
           {(
             [
-              ['status', '📊', 'Pet Status'],
-              ['rename', '✏️', 'Rename Pet'],
-              ['inventory', '🎒', 'Inventory'],
-              ['shop', '🏪', 'Bull Shop'],
-              ['achievements', '🏆', 'Achievements'],
-              ['settings', '⚙️', 'Settings'],
-              ['about', 'ℹ️', 'About'],
-              ['reset', '⚠️', 'Reset Pet'],
-            ] as [View, string, string][]
+              ['status', 'chart', 'Pet Status'],
+              ['rename', 'tag', 'Rename Pet'],
+              ['inventory', 'bag', 'Inventory'],
+              ['shop', 'cart', 'Bull Shop'],
+              ['achievements', 'trophy', 'Achievements'],
+              ['settings', 'gear', 'Settings'],
+              ['about', 'info', 'About'],
+              ['reset', 'alert', 'Reset Pet'],
+            ] as [View, IconName, string][]
           ).map(([key, icon, label]) => (
             <button
               type="button"
               key={key}
-              className={`btn menu-item${key === 'reset' ? ' btn--danger' : ''}`}
+              className={`menu-item${key === 'reset' ? ' menu-item--danger' : ''}`}
               onClick={() => go(key)}
             >
-              <span className="menu-item__icon" aria-hidden="true">
-                {icon}
-              </span>
+              <Icon name={icon} size={13} />
               <span>{label}</span>
-              <span className="menu-item__chevron" aria-hidden="true">
-                ›
-              </span>
+              <Icon name="chevron" size={9} className="menu-item__chevron" />
             </button>
           ))}
         </div>
@@ -262,9 +284,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
                     onClose();
                   }}
                 >
-                  <span className="item-card__icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
+                  <Icon name={ITEM_ICON[id]} size={20} className="item-card__icon" />
                   <span className="item-card__name">{item.name}</span>
                   <span className="item-card__meta">{item.blurb}</span>
                   <span className="item-card__count">×{save.inventory[id]}</span>
@@ -283,7 +303,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
       {view === 'shop' && (
         <>
           <p className="note">
-            <strong className="coin-chip">🪙 {save.coins} BULL COINS</strong>
+            <strong>{save.coins} BULL COINS</strong>
             <br />
             Bull Coins are an in-game currency only. They are not crypto, have no value outside this
             game, and can never be bought with real money.
@@ -301,12 +321,10 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
                   style={{ opacity: affordable ? 1 : 0.5 }}
                   onClick={() => game.buyItem(id)}
                 >
-                  <span className="item-card__icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
+                  <Icon name={ITEM_ICON[id]} size={20} className="item-card__icon" />
                   <span className="item-card__name">{item.name}</span>
                   <span className="item-card__meta">{item.blurb}</span>
-                  <span className="item-card__count">🪙 {item.price}</span>
+                  <span className="item-card__count">{item.price} COINS</span>
                 </button>
               );
             })}
@@ -320,9 +338,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
             const unlocked = Boolean(save.achievements[a.id]);
             return (
               <div className={`ach${unlocked ? '' : ' ach--locked'}`} key={a.id}>
-                <span className="ach__icon" aria-hidden="true">
-                  {unlocked ? a.icon : '❓'}
-                </span>
+                <Icon name={unlocked ? ACH_ICON[a.id] : 'lock'} size={18} className="ach__icon" />
                 <span className="ach__name">{unlocked ? a.name : '???'}</span>
                 <span className="ach__hint">{a.hint}</span>
                 <span className="sr-only">{unlocked ? 'Unlocked' : 'Locked'}</span>
@@ -425,7 +441,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
             disabled={busy}
             onClick={() => imageRef.current?.click()}
           >
-            🖼️ Change Picture
+            <Icon name="image" size={11} /> Change Picture
           </button>
           <input
             ref={imageRef}
@@ -443,7 +459,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
             browser data never costs you your bull.
           </p>
           <button type="button" className="btn btn--block" onClick={game.exportPet}>
-            ⬇️ Export Pet
+            <Icon name="download" size={11} /> Export Pet
           </button>
           <button
             type="button"
@@ -451,7 +467,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
             disabled={busy}
             onClick={() => importRef.current?.click()}
           >
-            ⬆️ Import Pet
+            <Icon name="upload" size={11} /> Import Pet
           </button>
           <input
             ref={importRef}
@@ -470,7 +486,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
             sign anything. Never share a seed phrase with any site.
           </p>
           <button type="button" className="btn btn--block" disabled>
-            🔗 Verify Bulltoshi Ownership (coming later)
+            <Icon name="lock" size={11} /> Verify Ownership (later)
           </button>
         </>
       )}

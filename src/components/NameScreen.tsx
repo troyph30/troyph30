@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { sound } from '../audio/sound';
 import { MAX_NAME_LENGTH } from '../game/constants';
-import { Logo } from './Logo';
+import { DeviceShell } from './DeviceShell';
+import { Icon } from './Icon';
 
 interface NameScreenProps {
   image: string;
@@ -11,6 +12,7 @@ interface NameScreenProps {
 
 const SUGGESTIONS = ['MOCHI', 'BULLY', 'ANSEM', 'ROCKET', 'BULLRUN', 'TOSHI'];
 
+/** Registering the Bull on the device. */
 export function NameScreen({ image, onBack, onConfirm }: NameScreenProps) {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +21,7 @@ export function NameScreen({ image, onBack, onConfirm }: NameScreenProps) {
 
   const submit = () => {
     if (!trimmed) {
-      setError('Your bull needs a name — 1 to 16 characters.');
+      setError('A NAME IS REQUIRED — 1 TO 16 CHARACTERS.');
       sound.play('error');
       return;
     }
@@ -28,52 +30,49 @@ export function NameScreen({ image, onBack, onConfirm }: NameScreenProps) {
   };
 
   return (
-    <div className="landing">
-      <Logo small showSub={false} />
-
-      <div className="panel">
-        <h2 className="panel__title">Name your Bull</h2>
-
-        <div className="preview" style={{ marginBottom: 16 }}>
-          <div className="preview__frame" style={{ width: 'min(180px, 46vw)' }}>
-            {image ? (
-              <img className="preview__img" src={image} alt="Your Bulltoshi" />
-            ) : (
-              <span className="pet__placeholder" style={{ border: 'none' }}>
-                NO IMAGE
-              </span>
-            )}
-          </div>
-        </div>
-
+    <DeviceShell
+      legend="REGISTER"
+      screen={
         <form
-          className="field"
+          className="card"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
           }}
         >
-          <label className="field__label" htmlFor="pet-name">
-            Pet name
-          </label>
-          <input
-            id="pet-name"
-            className="input"
-            placeholder="Name your Bull..."
-            value={name}
-            maxLength={MAX_NAME_LENGTH}
-            autoComplete="off"
-            autoCapitalize="characters"
-            onChange={(e) => {
-              setName(e.target.value);
-              setError(null);
-            }}
-          />
-          <div className="field__meta">
-            <span>1–{MAX_NAME_LENGTH} characters</span>
-            <span>
-              {trimmed.length}/{MAX_NAME_LENGTH}
+          {image ? (
+            <div className="preview__frame" style={{ width: 'min(96px, 26vw)' }}>
+              <img className="preview__img" src={image} alt="Your Bulltoshi" />
+            </div>
+          ) : (
+            <span className="slot" aria-hidden="true">
+              <Icon name="cart-slot" size={18} />
             </span>
+          )}
+
+          <div className="field">
+            <label className="field__label" htmlFor="pet-name">
+              Name your Bull
+            </label>
+            <input
+              id="pet-name"
+              className="input"
+              placeholder="ENTER NAME"
+              value={name}
+              maxLength={MAX_NAME_LENGTH}
+              autoComplete="off"
+              autoCapitalize="characters"
+              onChange={(e) => {
+                setName(e.target.value);
+                setError(null);
+              }}
+            />
+            <div className="field__meta">
+              <span>1–{MAX_NAME_LENGTH} CHARS</span>
+              <span>
+                {trimmed.length}/{MAX_NAME_LENGTH}
+              </span>
+            </div>
           </div>
 
           <div className="name-suggestions">
@@ -94,27 +93,41 @@ export function NameScreen({ image, onBack, onConfirm }: NameScreenProps) {
           </div>
 
           {error && (
-            <p className="error-msg" role="alert">
-              <span aria-hidden="true">⚠️</span> {error}
+            <p className="lcd-error" role="alert">
+              {error}
             </p>
           )}
-
-          <button type="submit" className="btn btn--primary btn--block" disabled={!trimmed}>
-            Let&apos;s Go →
+          {/* Enter submits from the input; the deck key below is the visible action. */}
+          <button type="submit" className="sr-only">
+            Confirm name
           </button>
         </form>
-      </div>
-
-      <button
-        type="button"
-        className="btn btn--ghost btn--block"
-        onClick={() => {
-          sound.play('back');
-          onBack();
-        }}
-      >
-        ← Back
-      </button>
-    </div>
+      }
+      controls={
+        <div className="keys">
+          <button
+            type="button"
+            className="key key--wide"
+            disabled={!trimmed}
+            onClick={submit}
+          >
+            <Icon name="tag" size={14} />
+            <span className="key__label">Let&apos;s Go</span>
+          </button>
+        </div>
+      }
+      footer={
+        <button
+          type="button"
+          className="pill"
+          onClick={() => {
+            sound.play('back');
+            onBack();
+          }}
+        >
+          Back
+        </button>
+      }
+    />
   );
 }

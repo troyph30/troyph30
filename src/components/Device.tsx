@@ -5,6 +5,8 @@ import { dayNumber, formatDay, levelProgress, lifeStage, moodOf } from '../game/
 import { ITEMS, ITEM_ORDER, isFoodItem } from '../game/items';
 import type { GameApi } from '../hooks/useGame';
 import type { ItemId, SaveData } from '../game/types';
+import { DeviceShell } from './DeviceShell';
+import { Icon, type IconName } from './Icon';
 import { MiniGame } from './MiniGame';
 import { Modal } from './Modal';
 import { PetStage } from './PetStage';
@@ -14,10 +16,23 @@ interface DeviceProps {
   game: GameApi;
   save: SaveData;
   onOpenMenu: () => void;
-  /** Lifted so celebration modals can wait until the mini-game is over. */
+  /** Lifted so celebration panels can wait until the mini-game is over. */
   playing: boolean;
   setPlaying: (playing: boolean) => void;
 }
+
+const ITEM_ICON: Record<ItemId, IconName> = {
+  apple: 'apple',
+  carrot: 'carrot',
+  treat: 'cookie',
+  goldenApple: 'star',
+  energyDrink: 'drink',
+  soap: 'soap',
+  toyBall: 'ball',
+};
+
+/** Moods that mean "look at me". */
+const ALERT_MOODS = new Set(['SAD', 'SICK']);
 
 export function Device({ game, save, onOpenMenu, playing, setPlaying }: DeviceProps) {
   const [feedTrayOpen, setFeedTrayOpen] = useState(false);
@@ -26,6 +41,8 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
   const stage = lifeStage(save);
   const progress = levelProgress(save);
   const day = dayNumber(save);
+  const xpCells = 16;
+  const xpFilled = Math.round((progress.pct / 100) * xpCells);
 
   const foods = useMemo(
     () => ITEM_ORDER.filter((id) => isFoodItem(id) && (save.inventory[id] ?? 0) > 0),
@@ -34,12 +51,12 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
 
   const startPlay = () => {
     if (save.sleeping) {
-      game.pushToast('Your bull is asleep.', 'info', 'Wake it up first.');
+      game.pushToast('Bull is asleep', 'info', 'Wake it up first.');
       sound.play('error');
       return;
     }
     if (save.stats.energy < PLAY_ENERGY_COST) {
-      game.pushToast('Too tired to play.', 'info', 'Try a nap or an energy drink.');
+      game.pushToast('Too tired to play', 'info', 'Try a nap or an energy drink.');
       sound.play('error');
       return;
     }
@@ -49,7 +66,7 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
 
   const handleFeedPress = () => {
     if (save.sleeping) {
-      game.pushToast('Your bull is asleep.', 'info', 'Wake it up first.');
+      game.pushToast('Bull is asleep', 'info', 'Wake it up first.');
       sound.play('error');
       return;
     }
@@ -66,71 +83,96 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
     game.feed(itemId);
   };
 
-  return (
-    <section className="device" aria-label={`${save.name} the virtual pet`}>
-      <div className="device__top">
-        <span className="device__brand">BULLTOSHI TAMAPET</span>
-        <span className="device__leds" aria-hidden="true">
-          <span className={`led ${save.sleeping ? 'led--sleep' : 'led--on'}`} />
-          <span className={`led ${save.stats.hunger > 30 ? 'led--on' : ''}`} />
-          <span className={`led ${save.stats.happiness > 40 ? 'led--on' : ''}`} />
+  const screen = (
+    <>
+      <div className="hud">
+        <span className="hud__block">
+          <span className="hud__name">{save.name.toUpperCase()}</span>
+          <span className="hud__meta">
+            {formatDay(day)} · LV{save.level}
+          </span>
+        </span>
+        <span className="hud__block hud__block--right">
+          <span className="hud__mood" data-alert={ALERT_MOODS.has(mood) ? 'true' : 'false'}>
+            {save.sleeping ? 'ASLEEP' : mood}
+          </span>
+          <span className="hud__meta">
+            {stage} · {save.streak}D
+          </span>
         </span>
       </div>
 
-      <div className={`screen${save.sleeping ? ' screen--night' : ''}`}>
-        <div className="screen__inner">
-          <div className="hud">
-            <span className="hud__block">
-              <span className="hud__name">{save.name.toUpperCase()}</span>
-              <span className="hud__meta">
-                {formatDay(day)} · LV {save.level}
-              </span>
-            </span>
-            <span className="hud__block hud__block--right">
-              <span className="hud__mood">{save.sleeping ? 'SLEEPING' : mood}</span>
-              <span className="hud__meta">
-                {stage} · 🔥{save.streak}
-              </span>
-            </span>
-          </div>
-
-          <div style={{ position: 'relative' }}>
-            <PetStage
-              save={save}
-              action={game.petAction}
-              speech={game.speech}
-              floaters={game.floaters}
-              levelUpBanner={game.levelUpBanner}
-              paused={playing}
-            />
-            {playing && (
-              <MiniGame
-                petName={save.name}
-                reducedMotion={save.settings.reducedMotion}
-                onCancel={() => setPlaying(false)}
-                onFinish={(score) => {
-                  setPlaying(false);
-                  game.completeMiniGame(score);
-                }}
-              />
-            )}
-          </div>
-
-          <StatBars stats={save.stats} />
-
-          <span className="screen__scan" aria-hidden="true" />
-          <span className="screen__glare" aria-hidden="true" />
-        </div>
+      <div className="screen__body">
+        <PetStage
+          save={save}
+          action={game.petAction}
+          speech={game.speech}
+          floaters={game.floaters}
+          levelUpBanner={game.levelUpBanner}
+          paused={playing}
+        />
+        {playing && (
+          <MiniGame
+            petName={save.name}
+            reducedMotion={save.settings.reducedMotion}
+            onCancel={() => setPlaying(false)}
+            onFinish={(score) => {
+              setPlaying(false);
+              game.completeMiniGame(score);
+            }}
+          />
+        )}
       </div>
 
+      <StatBars stats={save.stats} />
+    </>
+  );
+
+  const controls = (
+    <>
+      <div className="keys">
+        <button type="button" className="key" data-key="feed" onClick={handleFeedPress}>
+          <Icon name="apple" size={16} />
+          <span className="key__label">Feed</span>
+          <span className="key__chip" aria-hidden="true" />
+        </button>
+        <button type="button" className="key" data-key="play" onClick={startPlay}>
+          <Icon name="ball" size={16} />
+          <span className="key__label">Play</span>
+          <span className="key__chip" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="key"
+          data-key="clean"
+          onClick={() => {
+            sound.play('click');
+            game.clean(false);
+          }}
+        >
+          <Icon name="drop" size={16} />
+          <span className="key__label">Clean</span>
+          <span className="key__chip" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="key"
+          data-key="sleep"
+          onClick={() => {
+            sound.play('click');
+            game.toggleSleep();
+          }}
+        >
+          <Icon name={save.sleeping ? 'sun' : 'moon'} size={16} />
+          <span className="key__label">{save.sleeping ? 'Wake Up' : 'Sleep'}</span>
+          <span className="key__chip" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Progress is printed on the case, keeping the screen for the Bull. */}
       <div className="xp">
-        <div className="xp__head">
-          <span className="xp__level">LEVEL {save.level}</span>
-          <span>
-            {Math.round(progress.current)} / {progress.needed} XP
-          </span>
-        </div>
-        <div
+        <span className="xp__level">LV{save.level}</span>
+        <span
           className="xp__track"
           role="progressbar"
           aria-valuemin={0}
@@ -138,88 +180,68 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
           aria-valuenow={Math.round(progress.current)}
           aria-label={`Level ${save.level} progress`}
         >
-          <div className="xp__fill" style={{ width: `${progress.pct}%` }} />
-        </div>
-      </div>
-
-      <div className="controls">
-        <button type="button" className="btn btn--primary ctrl" onClick={handleFeedPress}>
-          <span className="ctrl__icon" aria-hidden="true">
-            🍎
-          </span>
-          <span className="ctrl__label">Feed</span>
-        </button>
-        <button type="button" className="btn btn--gold ctrl" onClick={startPlay}>
-          <span className="ctrl__icon" aria-hidden="true">
-            🎮
-          </span>
-          <span className="ctrl__label">Play</span>
-        </button>
-        <button
-          type="button"
-          className="btn btn--purple ctrl"
-          onClick={() => {
-            sound.play('click');
-            game.clean(false);
-          }}
-        >
-          <span className="ctrl__icon" aria-hidden="true">
-            🫧
-          </span>
-          <span className="ctrl__label">Clean</span>
-        </button>
-        <button
-          type="button"
-          className="btn ctrl"
-          onClick={() => {
-            sound.play('click');
-            game.toggleSleep();
-          }}
-        >
-          <span className="ctrl__icon" aria-hidden="true">
-            {save.sleeping ? '☀️' : '🌙'}
-          </span>
-          <span className="ctrl__label">{save.sleeping ? 'Wake Up' : 'Sleep'}</span>
-        </button>
-      </div>
-
-      <div className="device__footer">
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          onClick={() => {
-            sound.play('select');
-            onOpenMenu();
-          }}
-        >
-          ☰ Menu
-        </button>
-        <span className="btn btn--ghost btn--sm" aria-hidden="true">
-          <span className="coin-chip">🪙 {save.coins}</span>
+          {Array.from({ length: xpCells }, (_, i) => (
+            <span key={i} className={`xp__cell${i < xpFilled ? ' xp__cell--on' : ''}`} />
+          ))}
         </span>
-        <span className="sr-only">{save.coins} bull coins</span>
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          aria-pressed={save.settings.sound}
-          onClick={() => {
-            const next = !save.settings.sound;
-            sound.setEnabled(next);
-            game.setSetting('sound', next);
-            if (next) sound.play('select');
-          }}
-        >
-          {save.settings.sound ? '🔊 On' : '🔇 Off'}
-        </button>
+        <span className="xp__count">
+          {Math.round(progress.current)}/{progress.needed}
+        </span>
       </div>
+    </>
+  );
+
+  const footer = (
+    <>
+      <button
+        type="button"
+        className="pill"
+        onClick={() => {
+          sound.play('select');
+          onOpenMenu();
+        }}
+      >
+        <Icon name="menu" size={9} />
+        Menu
+      </button>
+      <span className="pill pill--reading">
+        <Icon name="coin" size={9} />
+        {save.coins}
+        <span className="sr-only">bull coins</span>
+      </span>
+      <button
+        type="button"
+        className="pill"
+        aria-pressed={save.settings.sound}
+        aria-label={save.settings.sound ? 'Sound on' : 'Sound off'}
+        onClick={() => {
+          const next = !save.settings.sound;
+          sound.setEnabled(next);
+          game.setSetting('sound', next);
+          if (next) sound.play('select');
+        }}
+      >
+        <Icon name={save.settings.sound ? 'sound' : 'mute'} size={9} />
+      </button>
+    </>
+  );
+
+  return (
+    <>
+      <DeviceShell
+        screen={screen}
+        controls={controls}
+        footer={footer}
+        night={save.sleeping}
+        status={save.sleeping ? 'sleep' : 'on'}
+        legend={`${save.streak}D STREAK`}
+      />
 
       {feedTrayOpen && (
-        <Modal title="Feed your bull" onClose={() => setFeedTrayOpen(false)}>
+        <Modal title="Feed" onClose={() => setFeedTrayOpen(false)}>
           <div className="grid-2">
             <button type="button" className="item-card" onClick={() => chooseFood()}>
-              <span className="item-card__icon" aria-hidden="true">
-                {FREE_SNACK.icon}
-              </span>
+              <Icon name="hay" size={22} className="item-card__icon" />
               <span className="item-card__name">{FREE_SNACK.name}</span>
               <span className="item-card__meta">Always free · +{FREE_SNACK.hunger} hunger</span>
             </button>
@@ -227,9 +249,7 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
               const item = ITEMS[id];
               return (
                 <button type="button" className="item-card" key={id} onClick={() => chooseFood(id)}>
-                  <span className="item-card__icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
+                  <Icon name={ITEM_ICON[id]} size={22} className="item-card__icon" />
                   <span className="item-card__name">{item.name}</span>
                   <span className="item-card__meta">{item.blurb}</span>
                   <span className="item-card__count">×{save.inventory[id]}</span>
@@ -239,6 +259,6 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
           </div>
         </Modal>
       )}
-    </section>
+    </>
   );
 }

@@ -2,7 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import { ImageError, processImageFile, type ProcessedImage } from '../game/image';
 import { fitImageForStorage } from '../game/storage';
-import { Logo } from './Logo';
+import { DeviceShell } from './DeviceShell';
+import { Icon } from './Icon';
 
 interface UploadScreenProps {
   onBack: () => void;
@@ -12,6 +13,7 @@ interface UploadScreenProps {
   onSkip: () => void;
 }
 
+/** Loading the cartridge: the screen itself is the slot. */
 export function UploadScreen({ onBack, onReady, onSkip }: UploadScreenProps) {
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,7 +38,7 @@ export function UploadScreen({ onBack, onReady, onSkip }: UploadScreenProps) {
           onReady(
             image.dataUrl,
             fitted.failed
-              ? "Your browser has no room to save pictures, so your Bull's art will only last while this tab is open. Free up space, then re-add it from Menu → Settings."
+              ? "No room to save pictures in this browser, so your Bull's art will only last while this tab is open. Free up space, then re-add it from Menu → Settings."
               : "This browser can't save data, so your Bull will only live while this tab is open.",
           );
           return;
@@ -45,11 +47,11 @@ export function UploadScreen({ onBack, onReady, onSkip }: UploadScreenProps) {
         onReady(
           fitted.dataUrl,
           fitted.downscaled
-            ? 'Your browser could not store the full-size file, so a smaller lossless copy of your Bull is saved instead.'
+            ? 'The full-size file would not fit, so a smaller lossless copy of your Bull was saved instead.'
             : null,
         );
       } catch {
-        setError("That image couldn't be prepared. Please try another file.");
+        setError('COULD NOT PREPARE THAT IMAGE. TRY ANOTHER FILE.');
         sound.play('error');
       } finally {
         setBusy(false);
@@ -69,9 +71,10 @@ export function UploadScreen({ onBack, onReady, onSkip }: UploadScreenProps) {
     } catch (err) {
       setPreview(null);
       setError(
-        err instanceof ImageError
+        (err instanceof ImageError
           ? err.message
-          : "That image couldn't be processed. Please try another file.",
+          : "That image couldn't be processed. Please try another file."
+        ).toUpperCase(),
       );
       sound.play('error');
     } finally {
@@ -80,138 +83,140 @@ export function UploadScreen({ onBack, onReady, onSkip }: UploadScreenProps) {
     }
   }, []);
 
+  const pixelPreview = preview && Math.max(preview.width, preview.height) <= 192;
+
+  const screen = preview ? (
+    <div className="preview">
+      <div className="preview__frame">
+        <img
+          className={`preview__img${pixelPreview ? ' preview__img--pixel' : ''}`}
+          src={preview.dataUrl}
+          alt="Your uploaded Bulltoshi"
+        />
+      </div>
+      <p className="preview__meta">
+        {preview.width}×{preview.height} ·{' '}
+        {preview.hasTransparency ? 'TRANSPARENT' : 'SOLID BG'} ·{' '}
+        {Math.max(1, Math.round(preview.bytes / 1024))}KB
+        <br />
+        ORIGINAL FILE — NOT RE-ENCODED
+      </p>
+      {error && <p className="lcd-error" role="alert">{error}</p>}
+    </div>
+  ) : (
+    <>
+      <div
+        className={`dropzone${dragging ? ' dropzone--active' : ''}`}
+        role="button"
+        tabIndex={0}
+        aria-label="Choose or drop your Bulltoshi image"
+        aria-busy={busy}
+        onClick={() => inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          void handleFile(e.dataTransfer.files?.[0]);
+        }}
+      >
+        <Icon name={busy ? 'cart-slot' : 'upload'} size={22} />
+        <p className="dropzone__title">{busy ? 'READING...' : 'DROP YOUR BULL'}</p>
+        <p className="dropzone__hint">
+          OR TAP TO CHOOSE
+          <br />
+          PNG · JPG · WEBP · MAX 10MB
+          <br />
+          STAYS ON YOUR DEVICE
+        </p>
+        {error && <p className="lcd-error" role="alert">{error}</p>}
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        className="sr-only"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(e) => void handleFile(e.target.files?.[0])}
+      />
+    </>
+  );
+
   return (
-    <div className="landing">
-      <Logo small showSub={false} />
-
-      <div className="panel">
-        <h2 className="panel__title">Upload your Bull</h2>
-
-        {!preview ? (
-          <>
-            <div
-              className={`dropzone${dragging ? ' dropzone--active' : ''}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Choose or drop your Bulltoshi image"
-              aria-busy={busy}
-              onClick={() => inputRef.current?.click()}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  inputRef.current?.click();
-                }
-              }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragging(false);
-                void handleFile(e.dataTransfer.files?.[0]);
+    <DeviceShell
+      legend="LOAD BULL"
+      screen={screen}
+      controls={
+        preview ? (
+          <div className="keys">
+            <button
+              type="button"
+              className="key key--half"
+              disabled={busy}
+              onClick={() => {
+                sound.play('back');
+                setPreview(null);
               }}
             >
-              <span className="dropzone__icon" aria-hidden="true">
-                {busy ? '⏳' : '🐂'}
-              </span>
-              <p className="dropzone__title">
-                {busy ? 'Reading image...' : 'Drop your Bulltoshi here'}
-              </p>
-              <p className="dropzone__hint">
-                or tap to choose an image
-                <br />
-                PNG · JPG · WEBP · up to 10MB
-                <br />
-                Transparent PNGs look great.
-              </p>
-            </div>
-            <input
-              ref={inputRef}
-              type="file"
-              className="sr-only"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(e) => void handleFile(e.target.files?.[0])}
-            />
-          </>
-        ) : (
-          <div className="preview">
-            <div className="preview__frame">
-              <img
-                className={`preview__img${
-                  Math.max(preview.width, preview.height) <= 192 ? ' preview__img--pixel' : ''
-                }`}
-                src={preview.dataUrl}
-                alt="Your uploaded Bulltoshi"
-              />
-            </div>
-            <p className="note" style={{ textAlign: 'center' }}>
-              {preview.width}×{preview.height}px ·{' '}
-              {preview.hasTransparency ? 'transparent background' : 'solid background'} ·{' '}
-              {Math.max(1, Math.round(preview.bytes / 1024))}KB
-              <br />
-              Your original file is used as-is — nothing is redrawn or re-encoded.
-            </p>
-            <div style={{ display: 'grid', gap: 8, width: '100%' }}>
-              <button
-                type="button"
-                className="btn btn--primary btn--block"
-                disabled={busy}
-                onClick={() => void confirm(preview)}
-              >
-                Looks Good →
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost btn--block"
-                onClick={() => {
-                  sound.play('back');
-                  setPreview(null);
-                }}
-              >
-                Choose a different image
-              </button>
-            </div>
+              <Icon name="chevron" size={13} />
+              <span className="key__label">Retry</span>
+            </button>
+            <button
+              type="button"
+              className="key key--half"
+              disabled={busy}
+              onClick={() => void confirm(preview)}
+            >
+              <Icon name="tag" size={13} />
+              <span className="key__label">Looks Good</span>
+            </button>
           </div>
-        )}
-
-        {error && (
-          <p className="error-msg" role="alert" style={{ marginTop: 12 }}>
-            <span aria-hidden="true">⚠️</span> {error}
-          </p>
-        )}
-      </div>
-
-      <p className="note" style={{ textAlign: 'center' }}>
-        🔒 Your image stays exactly as you uploaded it and never leaves your device. No wallet
-        connection is required — ever.
-      </p>
-
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          style={{ flex: 1 }}
-          onClick={() => {
-            sound.play('back');
-            onBack();
-          }}
-        >
-          ← Back
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          style={{ flex: 1 }}
-          onClick={() => {
-            sound.play('select');
-            onSkip();
-          }}
-        >
-          Skip for now
-        </button>
-      </div>
-    </div>
+        ) : (
+          <div className="keys">
+            <button
+              type="button"
+              className="key key--wide"
+              disabled={busy}
+              onClick={() => inputRef.current?.click()}
+            >
+              <Icon name="image" size={14} />
+              <span className="key__label">Choose Image</span>
+            </button>
+          </div>
+        )
+      }
+      footer={
+        <>
+          <button
+            type="button"
+            className="pill"
+            onClick={() => {
+              sound.play('back');
+              onBack();
+            }}
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            className="pill"
+            onClick={() => {
+              sound.play('select');
+              onSkip();
+            }}
+          >
+            Skip for now
+          </button>
+        </>
+      }
+    />
   );
 }
