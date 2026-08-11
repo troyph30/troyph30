@@ -64,6 +64,8 @@ export interface Settings {
   scanlines: boolean;
   /** Mask a solid NFT background so the pet stands inside the screen. */
   cutout: boolean;
+  /** Show the Bull as a chibi 8-bit sprite instead of the original artwork. */
+  chibi: boolean;
 }
 
 export interface Counters {

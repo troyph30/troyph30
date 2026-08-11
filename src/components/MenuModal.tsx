@@ -397,6 +397,24 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
 
           <div className="toggle-row">
             <span>
+              <span className="toggle-row__label">8-Bit Pet</span>
+              <span className="toggle-row__hint">
+                Redraws your Bull as a chibi pixel sprite, keeping its colours and features. Turn
+                off to raise the original artwork instead. Your file is never changed either way.
+              </span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              className="switch"
+              aria-checked={save.settings.chibi}
+              aria-label="8-bit pet"
+              onClick={() => toggle('chibi', !save.settings.chibi)}
+            />
+          </div>
+
+          <div className="toggle-row">
+            <span>
               <span className="toggle-row__label">Cut Out Background</span>
               <span className="toggle-row__hint">
                 Lifts your Bull off its background so it stands in the screen. Turn off to show the

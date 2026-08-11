@@ -44,13 +44,21 @@
   --key-clean: #3d857c;
   --key-sleep: #4a5c94;
 
-  /* Screen ---------------------------------------------------------- */
-  --lcd: #0a1310;
-  --lcd-edge: #05100c;
+  /* Screen — a colour LCD showing the pet's room. UI floats over it in
+     a pastel bar so the world stays readable underneath. */
+  --lcd: #cdbcf2;
+  --lcd-edge: #2a2440;
+  --hud-bg: rgba(255, 253, 250, 0.9);
+  --hud-ink: #5b4a86;
+  --hud-ink-soft: #8c7cb4;
+  --meter-track: rgba(120, 96, 160, 0.16);
+  --meter-fill: #63c8a6;
+  --meter-mid: #ffcf6b;
+  --lcd-warn: #f4688f;
+  /* Kept so the boot screen and mini-game still have their green terminal. */
   --phosphor: #8fdcae;
   --phosphor-soft: rgba(143, 220, 174, 0.55);
   --phosphor-faint: rgba(143, 220, 174, 0.22);
-  --lcd-warn: #ff7a52;
 
   --page: #0b0c0d;
 
@@ -331,18 +339,18 @@ button {
   transition: background 0.5s ease;
 }
 
-/* Pixel matrix of the LCD itself. */
+/* Pixel matrix of the LCD itself — subtle now that the screen is in colour. */
 .screen__inner::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.22) 1px, transparent 1px);
+    linear-gradient(rgba(90, 70, 130, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90, 70, 130, 0.14) 1px, transparent 1px);
   background-size: 3px 3px;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 /* Backlight falloff towards the corners. */
@@ -350,13 +358,9 @@ button {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
-}
-
-.screen--night .screen__inner {
-  background: #060c0b;
+  background: radial-gradient(120% 92% at 50% 40%, transparent 62%, rgba(60, 40, 90, 0.28) 100%);
 }
 
 .screen__scan {
@@ -366,10 +370,10 @@ button {
   pointer-events: none;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.18) 0 1px,
+    rgba(70, 50, 110, 0.16) 0 1px,
     transparent 1px 3px
   );
-  opacity: 0.4;
+  opacity: 0.5;
 }
 
 .screen__glare {
@@ -401,11 +405,12 @@ button {
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
-  padding: 8px 8px 5px;
+  padding: 7px 8px 6px;
   font-family: var(--font-pixel);
   font-size: 7px;
-  color: var(--phosphor-soft);
-  border-bottom: 1px solid rgba(143, 220, 174, 0.12);
+  color: var(--hud-ink-soft);
+  background: var(--hud-bg);
+  border-bottom: 1.5px solid rgba(120, 96, 160, 0.22);
 }
 
 .hud__block {
@@ -421,20 +426,20 @@ button {
 
 .hud__name {
   font-size: 10px;
-  color: var(--phosphor);
+  color: var(--hud-ink);
   letter-spacing: 0.06em;
   word-break: break-word;
   max-width: 14ch;
 }
 
 .hud__meta {
-  color: var(--phosphor-faint);
+  color: var(--hud-ink-soft);
   font-size: 7px;
 }
 
 .hud__mood {
   font-size: 8px;
-  color: var(--phosphor);
+  color: #d8618f;
 }
 
 .hud__mood[data-alert='true'] {
@@ -458,7 +463,8 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 14px;
+  /* The Bull stands on the floor of the room, which starts ~61% down. */
+  padding-bottom: 12%;
   overflow: hidden;
 }
 
@@ -475,9 +481,11 @@ button {
 
 .pet {
   position: relative;
-  width: 66%;
-  max-width: 230px;
-  max-height: 100%;
+  width: 44%;
+  max-width: 150px;
+  max-height: 82%;
+  z-index: 4;
+  filter: drop-shadow(0 3px 0 rgba(90, 70, 130, 0.22));
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -490,10 +498,11 @@ button {
   max-width: 100%;
 }
 
-.pet[data-stage='0'] { width: 74%; }
-.pet[data-stage='1'] { width: 82%; }
-.pet[data-stage='2'] { width: 90%; }
-.pet[data-stage='3'] { width: 98%; }
+/* Small, so the room around it reads. It grows a little with each stage. */
+.pet[data-stage='0'] { width: 40%; }
+.pet[data-stage='1'] { width: 45%; }
+.pet[data-stage='2'] { width: 50%; }
+.pet[data-stage='3'] { width: 56%; }
 
 .pet__canvas {
   width: 100%;
@@ -546,7 +555,7 @@ button {
   pointer-events: none;
   opacity: var(--dirt, 0);
   transition: opacity 0.8s ease;
-  background-image: radial-gradient(rgba(120, 96, 40, 0.75) 1.4px, transparent 1.5px);
+  background-image: radial-gradient(rgba(140, 110, 60, 0.5) 1.4px, transparent 1.5px);
   background-size: 13px 13px;
 }
 
@@ -555,7 +564,7 @@ button {
   inset: 0;
   z-index: 6;
   pointer-events: none;
-  background: rgba(4, 10, 12, 0.42);
+  background: rgba(30, 22, 70, 0.28);
   opacity: 0;
   transition: opacity 0.8s ease;
 }
@@ -574,8 +583,10 @@ button {
   z-index: 8;
   font-family: var(--font-pixel);
   font-size: 7px;
-  color: var(--lcd);
-  background: var(--phosphor);
+  color: #6b4b86;
+  background: #fffdfa;
+  border: 1.5px solid #e3a9c8;
+  border-radius: 4px;
   padding: 4px 6px;
   max-width: 78%;
   text-align: center;
@@ -591,7 +602,7 @@ button {
   margin-left: -3px;
   width: 6px;
   height: 4px;
-  background: var(--phosphor);
+  background: #e3a9c8;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
@@ -601,7 +612,8 @@ button {
   z-index: 9;
   font-family: var(--font-pixel);
   font-size: 8px;
-  color: var(--phosphor);
+  color: #ffffff;
+  text-shadow: 0 1px 0 #b3679a, 1px 0 0 #b3679a, -1px 0 0 #b3679a, 0 -1px 0 #b3679a;
   animation: float-up 1.4s steps(8) forwards;
   pointer-events: none;
   white-space: nowrap;
@@ -628,7 +640,7 @@ button {
 .particle--bubble {
   width: 8px;
   height: 8px;
-  border: 1px solid var(--phosphor);
+  border: 1.5px solid #ffffff;
   border-radius: 50%;
   animation: bubble-rise 1.5s linear forwards;
 }
@@ -636,7 +648,7 @@ button {
 .particle--sparkle {
   width: 2px;
   height: 2px;
-  background: var(--brass);
+  background: #fff0a8;
   box-shadow:
     -4px 0 0 var(--brass),
     4px 0 0 var(--brass),
@@ -660,7 +672,8 @@ button {
 .particle--zzz {
   font-family: var(--font-pixel);
   font-size: 9px;
-  color: var(--phosphor-soft);
+  color: #ffffff;
+  text-shadow: 0 1px 0 rgba(60, 44, 110, 0.8);
   animation: zzz-drift 3.2s ease-in-out infinite;
 }
 
@@ -673,8 +686,10 @@ button {
   font-family: var(--font-pixel);
   font-size: 10px;
   line-height: 1.9;
-  color: var(--lcd);
-  background: var(--phosphor);
+  color: #6b4b86;
+  background: #fffdfa;
+  border: 2px solid var(--brass);
+  border-radius: 4px;
   padding: 8px 6px;
   animation: speech-in 0.12s steps(2) both;
 }
@@ -687,7 +702,8 @@ button {
   display: grid;
   gap: 5px;
   padding: 7px 8px 9px;
-  border-top: 1px solid rgba(143, 220, 174, 0.12);
+  background: var(--hud-bg);
+  border-top: 1.5px solid rgba(120, 96, 160, 0.22);
 }
 
 .stat {
@@ -697,11 +713,11 @@ button {
   gap: 6px;
   font-family: var(--font-pixel);
   font-size: 7px;
-  color: var(--phosphor-soft);
+  color: var(--hud-ink-soft);
 }
 
 .stat__icon {
-  color: var(--phosphor-faint);
+  color: #a08fce;
 }
 
 .stat__track {
@@ -712,16 +728,16 @@ button {
 
 .stat__seg {
   flex: 1;
-  background: rgba(143, 220, 174, 0.1);
+  background: var(--meter-track);
 }
 
 .stat__seg--on {
-  background: var(--phosphor);
+  background: var(--meter-fill);
 }
 
 .stat__value {
   text-align: right;
-  color: var(--phosphor-soft);
+  color: var(--hud-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -738,7 +754,7 @@ button {
 }
 
 .stat[data-level='mid'] .stat__seg--on {
-  background: var(--phosphor-soft);
+  background: var(--meter-mid);
 }
 
 /* --- XP strip: printed on the case, not the screen ----------------- */
@@ -1782,6 +1798,32 @@ button {
   letter-spacing: 0.06em;
 }
 
+
+
+/* ==================================================================== *
+ * Rooms
+ * ==================================================================== */
+
+.room {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.room__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Night falls over the whole room, not over the Bull's artwork. */
+.room__night {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(38, 30, 82, 0.62), rgba(20, 16, 52, 0.72));
+}
 
 /* ==================================================================== *
  * Bath scene (CLEAN)

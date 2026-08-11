@@ -55,12 +55,15 @@ No environment variables. No API keys. No paid services. `dist/` is a plain stat
     │   └── events.ts           # Random events + idle chatter lines
     ├── pet/                    # The living-pet animation system
     │   ├── rig.ts              # One-time artwork analysis (subject, head, eyes, cutout)
+    │   ├── chibi.ts            # Rebuilds the NFT as a chibi 8-bit sprite
     │   ├── animation.ts        # State machine + per-frame Pose maths
     │   └── PetRenderer.tsx     # Canvas renderer that deforms the artwork
     ├── hooks/
     │   └── useGame.ts          # The one place game state is mutated
     ├── components/
     │   ├── DeviceShell.tsx     # The physical case every screen renders inside
+    │   ├── Room.tsx            # Pastel pixel rooms: bedroom, kitchen, bathroom, playroom
+    │   ├── BathScene.tsx       # The tub, shower, water and foam for CLEAN
     │   ├── Icon.tsx            # Hand-plotted 12x12 pixel icon set (no emoji)
     │   ├── BootScreen.tsx      # Power-on self test
     │   ├── Landing.tsx         # The unit, powered on and empty
@@ -156,6 +159,26 @@ You can swap the picture later in **Menu → Settings → Change Picture**.
 
 ---
 
+## The pet and its world
+
+Two display systems sit on top of the same save:
+
+**8-Bit Pet (`src/pet/chibi.ts`, on by default).** Your NFT is recomposed as a chibi pixel sprite:
+the subject is split at the head line and rebuilt at chibi proportions on a 28×30 grid, each cell
+sampled by *dominant colour* (not average, which turns pixel art to mud), reduced to a 10-colour
+palette taken from your own artwork, outlined, then given big black eyes with highlights and a
+small smile. Horns, hats, markings and colour scheme survive; the detail does not — that's the
+point. It is **a display style, not an edit**: the original file stays byte-identical in the save,
+and Menu → Settings → 8-Bit Pet switches back to the untouched artwork at any time.
+
+**Rooms (`src/components/Room.tsx`).** The Bull lives in a pastel pixel home drawn as SVG on a
+64×54 grid with `crispEdges`. The room follows what it's doing — kitchen to eat, bathroom to wash,
+playroom to play, bedroom otherwise, with night falling over the whole room when it sleeps. The
+bath is a full scene: the shower swings in, the tub fills, foam builds, the Bull scrubs and shakes
+off, then it all drains.
+
+---
+
 ## Design
 
 The interface is **one physical object**, not a set of pages. Every screen — empty unit, cartridge
@@ -168,9 +191,9 @@ Three rules keep it coherent:
    bezel screws, a drilled speaker grille, a silkscreened brand plate. No floating cards, no glass,
    no decorative gradients — the only gradients left are physical lighting (bezel, LED, backlight
    falloff).
-2. **The screen is monochrome.** Everything drawn on the LCD is one phosphor green. That means **the
-   Bull is the only colour in the display**, and therefore always the subject. Warnings are the one
-   exception, in amber-red.
+2. **The screen is a window into a room.** The LCD shows a pastel pixel world; the HUD and meters
+   float over it on a soft bar so the room stays readable underneath. (The device shipped
+   monochrome first — the colour world replaced it once the pet moved into rooms.)
 3. **Colour on the case is printed.** Silkscreen inks in small amounts: a vermillion accent, brass
    for currency and XP, and one muted chip under each key so the four actions are distinguishable
    without turning the deck into a rainbow.

@@ -8,6 +8,8 @@ interface PetRendererProps {
   inputs: DriverInputs;
   /** Player setting: mask out a solid background so the pet stands in the screen. */
   cutout: boolean;
+  /** Player setting: render as a chibi 8-bit sprite. */
+  chibi: boolean;
   reducedMotion: boolean;
   /** Stops the loop while something covers the pet (e.g. the mini-game). */
   paused: boolean;
@@ -155,6 +157,7 @@ export function PetRenderer({
   alt,
   inputs,
   cutout,
+  chibi,
   reducedMotion,
   paused,
   onRigReady,
@@ -174,7 +177,7 @@ export function PetRenderer({
     setRig(null);
     if (!image) return () => undefined;
 
-    buildRig(image, cutout)
+    buildRig(image, cutout, chibi)
       .then((built) => {
         if (cancelled) return;
         setRig(built);
@@ -189,6 +192,7 @@ export function PetRenderer({
           eyes: built.eyes,
           cutout: built.cutout,
           pixelArt: built.pixelArt,
+          chibi: built.chibi,
         };
       })
       .catch(() => {
@@ -201,7 +205,7 @@ export function PetRenderer({
     };
     // onRigReady is intentionally not a dependency — it is a notification only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [image, cutout]);
+  }, [image, cutout, chibi]);
 
   /* Keep the state machine in step with the game. */
   useEffect(() => {

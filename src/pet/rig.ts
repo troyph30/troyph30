@@ -8,6 +8,8 @@
  * data URL in the save is left completely untouched.
  */
 
+import { buildChibi } from './chibi';
+
 export interface Box {
   x: number;
   y: number;
@@ -38,6 +40,8 @@ export interface PetRig {
   cutout: boolean;
   /** True when the artwork arrived with an opaque background. */
   opaqueBackground: boolean;
+  /** True when the pet is the chibi sprite rather than the original artwork. */
+  chibi: boolean;
 }
 
 const MAX_RENDER_SIZE = 384;
@@ -337,14 +341,18 @@ function sampleLidColor(
 }
 
 const cache = new Map<string, PetRig>();
-const cacheKey = (dataUrl: string, cutout: boolean) =>
-  `${cutout ? 'cut' : 'raw'}:${dataUrl.length}:${dataUrl.slice(-64)}`;
+const cacheKey = (dataUrl: string, cutout: boolean, chibi: boolean) =>
+  `${cutout ? 'cut' : 'raw'}:${chibi ? 'chibi' : 'full'}:${dataUrl.length}:${dataUrl.slice(-64)}`;
 
 /**
  * Builds (and caches) the rig for an image. Runs once per image, not per frame.
  */
-export async function buildRig(dataUrl: string, allowCutout: boolean): Promise<PetRig> {
-  const key = cacheKey(dataUrl, allowCutout);
+export async function buildRig(
+  dataUrl: string,
+  allowCutout: boolean,
+  chibi = false,
+): Promise<PetRig> {
+  const key = cacheKey(dataUrl, allowCutout, chibi);
   const cached = cache.get(key);
   if (cached) return cached;
 
@@ -379,7 +387,7 @@ export async function buildRig(dataUrl: string, allowCutout: boolean): Promise<P
   const opaqueBackground = cornerAlpha.every((a) => a > 200);
 
   let cutout = false;
-  if (allowCutout) {
+  if (allowCutout || chibi) {
     const snapshot = new Uint8ClampedArray(data);
     const clearedRatio = removeBackground(data, width, height);
     // Keep the mask only if it removed something *and* left a real subject
@@ -387,7 +395,10 @@ export async function buildRig(dataUrl: string, allowCutout: boolean): Promise<P
     // test that matters is how much character survived.
     const remaining = 1 - clearedRatio;
     if (clearedRatio > 0.03 && remaining > 0.04) {
-      cutout = true;
+      // The chibi sprite is always built from the cut-out silhouette, but the
+      // original view only loses its background if the player asked for it.
+      cutout = allowCutout;
+      if (!allowCutout && !chibi) data.set(snapshot);
     } else {
       data.set(snapshot);
     }
@@ -411,7 +422,7 @@ export async function buildRig(dataUrl: string, allowCutout: boolean): Promise<P
     ? Math.min(headLine - 1, eyeMidY + eyeH * 2.4)
     : subject.y + subject.h * 0.5;
 
-  const rig: PetRig = {
+  let rig: PetRig = {
     source: canvas,
     width,
     height,
@@ -424,7 +435,30 @@ export async function buildRig(dataUrl: string, allowCutout: boolean): Promise<P
     pixelArt,
     cutout,
     opaqueBackground,
+    chibi: false,
   };
+
+  if (chibi) {
+    // Recompose as an 8-bit pet. Everything the renderer animates — source,
+    // subject, head line, eyes — is replaced with the sprite's own geometry.
+    const sprite = buildChibi(data, width, subject, headLine, eyes);
+    rig = {
+      ...rig,
+      source: sprite.canvas,
+      width: sprite.canvas.width,
+      height: sprite.canvas.height,
+      subject: sprite.subject,
+      headLine: sprite.headLine,
+      jawLine: sprite.jawLine,
+      eyes: sprite.eyes,
+      // Lids are painted in the eye-white so a blink reads as closed lids.
+      lidColor: 'rgb(236,232,244)',
+      lidShadow: 'rgba(24,20,30,0.9)',
+      pixelArt: true,
+      cutout: true,
+      chibi: true,
+    };
+  }
 
   if (cache.size > 8) cache.clear();
   cache.set(key, rig);

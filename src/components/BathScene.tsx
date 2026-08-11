@@ -17,53 +17,9 @@ interface BathSceneProps {
   reducedMotion: boolean;
 }
 
-/** Room fixtures, drawn once at the back of the scene. */
-function Bathroom() {
-  return (
-    <svg
-      className="bath__fixtures"
-      viewBox="0 0 160 130"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <g fill="none" stroke="currentColor" strokeWidth="1.4" vectorEffect="non-scaling-stroke">
-        {/* Where the wall meets the floor. */}
-        <line x1="0" y1="72" x2="160" y2="72" />
-
-        {/* Mirror */}
-        <ellipse cx="26" cy="30" rx="13" ry="17" />
-        <ellipse cx="26" cy="30" rx="9" ry="13" opacity="0.5" />
-
-        {/* Towel shelf with two folded towels */}
-        <line x1="52" y1="24" x2="94" y2="24" />
-        <rect x="56" y="13" width="16" height="11" />
-        <line x1="56" y1="18" x2="72" y2="18" opacity="0.6" />
-        <rect x="76" y="13" width="16" height="11" />
-        <line x1="76" y1="18" x2="92" y2="18" opacity="0.6" />
-
-        {/* Toilet, bottom left */}
-        <rect x="5" y="74" width="17" height="13" />
-        <path d="M6 87 h15 v6 a8 8 0 0 1 -8 8 h-1 a6 6 0 0 1 -6 -6 z" />
-        <line x1="11" y1="101" x2="11" y2="110" />
-        <line x1="17" y1="101" x2="17" y2="110" />
-        <line x1="8" y1="110" x2="20" y2="110" />
-
-        {/* Bath mat under the tub */}
-        <ellipse cx="82" cy="120" rx="48" ry="8" opacity="0.75" />
-      </g>
-    </svg>
-  );
-}
-
 export function BathScene({ reducedMotion }: BathSceneProps) {
   return (
     <div className={`bath${reducedMotion ? ' bath--still' : ''}`} aria-hidden="true">
-      <div className="bath__room">
-        <div className="bath__wall" />
-        <div className="bath__floor" />
-        <Bathroom />
-      </div>
-
       <div className="bath__shower">
         <span className="bath__pipe" />
         <span className="bath__head" />

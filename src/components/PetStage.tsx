@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { moodOf, stageIndex, lifeStage } from '../game/engine';
 import { PetRenderer } from '../pet/PetRenderer';
 import { BathScene } from './BathScene';
+import { Room, type RoomKind } from './Room';
 import type { DriverInputs } from '../pet/animation';
 import type { Floater } from '../hooks/useGame';
 import type { PetAction, SaveData } from '../game/types';
@@ -105,6 +106,13 @@ export function PetStage({
 
   const dirt = save.stats.hygiene < 45 ? Math.min(0.85, (45 - save.stats.hygiene) / 45) : 0;
 
+  // The Bull moves around its home depending on what it's doing.
+  const room: RoomKind =
+    action === 'eat' ? 'kitchen'
+    : action === 'clean' ? 'bathroom'
+    : action === 'play' ? 'playroom'
+    : 'bedroom';
+
   // Buckets the stats so a 0.1/second drift doesn't re-sync the driver every tick.
   const animationInputs = useMemo<DriverInputs>(
     () => ({
@@ -127,7 +135,7 @@ export function PetStage({
 
   return (
     <div className="stage" style={{ ['--dirt' as string]: dirt }}>
-      <div className="stage__floor" aria-hidden="true" />
+      <Room kind={room} night={save.sleeping} />
 
       <div
         className={`pet${framed ? ' pet--framed' : ''}`}
@@ -138,11 +146,12 @@ export function PetStage({
       >
         {save.image ? (
           <PetRenderer
-            key={save.image.length}
+            key={`${save.image.length}:${save.settings.chibi}`}
             image={save.image}
             alt={`${save.name}, your Bulltoshi virtual pet. Mood: ${mood.toLowerCase()}.`}
             inputs={animationInputs}
             cutout={save.settings.cutout}
+            chibi={save.settings.chibi}
             reducedMotion={save.settings.reducedMotion}
             paused={paused}
             onRigReady={(rig) => setFramed(rig.opaqueBackground && !rig.cutout)}

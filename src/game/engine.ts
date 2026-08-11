@@ -75,6 +75,7 @@ export function createNewPet(name: string, image: string): SaveData {
       reducedMotion: false,
       scanlines: true,
       cutout: true,
+      chibi: true,
     },
   };
 }
