@@ -62,6 +62,8 @@ export interface Settings {
   music: boolean;
   reducedMotion: boolean;
   scanlines: boolean;
+  /** Mask a solid NFT background so the pet stands inside the screen. */
+  cutout: boolean;
 }
 
 export interface Counters {

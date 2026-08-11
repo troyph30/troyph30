@@ -675,8 +675,26 @@ button {
 
 /* Small pixel-art NFTs must scale with hard edges, not browser smoothing. */
 .pet__img--pixel,
+.pet__canvas--pixel,
 .preview__img--pixel {
   image-rendering: pixelated;
+}
+
+/* The animated pet. The canvas draws the artwork band by band, so no CSS
+   animation is applied here — all character motion happens inside it. */
+.pet__canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+}
+
+/* Artwork still carrying its own background gets a frame around the canvas. */
+.pet--framed .pet__canvas {
+  outline: 2px solid rgba(20, 241, 149, 0.35);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4), 0 10px 18px rgba(0, 0, 0, 0.55);
+  border-radius: 10px;
 }
 
 .pet__img--framed {
@@ -748,15 +766,17 @@ button {
   animation: breathe 4.4s ease-in-out infinite;
 }
 
-.pet[data-mood='SAD'],
-.pet[data-mood='SICK'] {
+.pet[data-mood='SAD'] .pet__img--fallback,
+.pet[data-mood='SICK'] .pet__img--fallback,
+.pet[data-mood='SAD'] .pet__placeholder,
+.pet[data-mood='SICK'] .pet__placeholder {
   animation: mope 5s ease-in-out infinite;
 }
 
-.pet[data-stage='0'] { width: 62%; }
-.pet[data-stage='1'] { width: 70%; }
-.pet[data-stage='2'] { width: 78%; }
-.pet[data-stage='3'] { width: 86%; }
+.pet[data-stage='0'] { width: 68%; }
+.pet[data-stage='1'] { width: 76%; }
+.pet[data-stage='2'] { width: 84%; }
+.pet[data-stage='3'] { width: 92%; }
 
 /* Dirt overlay when hygiene tanks */
 .stage__dirt {

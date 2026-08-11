@@ -74,6 +74,7 @@ export function createNewPet(name: string, image: string): SaveData {
       music: false,
       reducedMotion: false,
       scanlines: true,
+      cutout: true,
     },
   };
 }

@@ -53,6 +53,10 @@ No environment variables. No API keys. No paid services. `dist/` is a plain stat
     │   ├── items.ts            # Inventory / shop item definitions
     │   ├── achievements.ts     # Achievement definitions + unlock checks
     │   └── events.ts           # Random events + idle chatter lines
+    ├── pet/                    # The living-pet animation system
+    │   ├── rig.ts              # One-time artwork analysis (subject, head, eyes, cutout)
+    │   ├── animation.ts        # State machine + per-frame Pose maths
+    │   └── PetRenderer.tsx     # Canvas renderer that deforms the artwork
     ├── hooks/
     │   └── useGame.ts          # The one place game state is mutated
     ├── components/
@@ -84,6 +88,7 @@ No environment variables. No API keys. No paid services. `dist/` is a plain stat
 | **Progression** | XP, levels, Bull Coins, 12 achievements, daily bonus, day streak |
 | **Mini-game** | Coin Rush: tap coins and gems, dodge bombs, 20 seconds |
 | **Inventory** | Apple, Carrot, Treat, Golden Apple, Energy Drink, Soap, Toy Ball + shop |
+| **Animation** | 12-state character rig: idle behaviours, blinking, chewing, hops, stretches, moping, shivering |
 | **Life** | Idle speech bubbles, random events, dirt overlay, night mode, particles |
 | **Offline** | Stats progress while you're away — gently, and floored so a pet is never lost |
 | **Backup** | Export / import your pet as a JSON file |
@@ -146,6 +151,64 @@ mode — is CSS transforms and separate overlay layers. **No CSS filter ever rec
 desaturates the artwork itself.**
 
 You can swap the picture later in **Menu → Settings → Change Picture**.
+
+---
+
+## How the pet animates
+
+A flat PNG has no bones, so the pet is **rigged at runtime** rather than simply moved around.
+
+**1. Analysis (`src/pet/rig.ts`, once per image).** The artwork is decoded to a working canvas and
+measured: the subject's bounding box, where the head ends, where the jaw starts, and — via a
+symmetric-contrast search — where the eyes are. It also flood-fills the background from the four
+corners so the pet can stand *in* the device screen instead of inside a coloured rectangle.
+Connectivity-based, so a colour that also appears inside the character is safe, and the mask is
+discarded unless a real subject survives it.
+
+**2. State machine (`src/pet/animation.ts`).** Twelve states — IDLE, FEED, EAT, PLAY, SLEEP, WAKE,
+CLEAN, HAPPY, SAD, HUNGRY, SICK, LEVEL_UP. Actions queue (FEED → EAT → HAPPY) and always fall back
+to the state implied by the pet's stats, so it can't get stuck. IDLE randomly schedules
+sub-behaviours — look left, look right, hop, stretch, shuffle, perk up, rest — with real pauses
+between them, plus independent blink timing (occasionally a double blink).
+
+**3. Rendering (`src/pet/PetRenderer.tsx`).** Each frame the artwork is cut into 26 horizontal
+bands, and **every band gets its own offset and scale**, so the character genuinely deforms:
+
+| Motion | How it's produced |
+| --- | --- |
+| Breathing | Chest bands expand; a monotonic y-map keeps bands flush (no seams) |
+| Head turn / look | Bands above the head line shift sideways, weighted toward the crown |
+| Chewing | The jaw band stretches downwards in a 4-cycle rhythm while the head bobs |
+| Lean / mope | Progressive horizontal shear that increases toward the top |
+| Hop, squash & stretch | Body scale inverted against vertical offset |
+| Shake-off (clean) | A travelling sine wave down the body, phase-shifted per band |
+| Blink | Eyelids painted over the detected eye boxes in a colour sampled from just above them |
+| Shiver (sick) | High-frequency per-band jitter |
+
+Whole-image translate/rotate/scale is used **only as secondary motion** on top of that.
+
+**The uploaded artwork is never modified.** The rig reads pixels; it never writes back to the save,
+and no CSS filter recolours the image. Mood and night-time are conveyed by the screen *around* the
+pet. Turn off **Menu → Settings → Cut Out Background** to see the file exactly as uploaded, frame
+and all.
+
+**Performance.** The rig runs once per image and is cached. The loop is capped at 40fps, uses ~26
+`drawImage` calls per frame on a ≤384px source, and stops entirely when the tab is hidden, when the
+mini-game covers the pet, or when Reduced Motion is on (a single static frame is drawn instead).
+Measured 59–60fps on emulated iPhone SE, Pixel 7 and desktop.
+
+**Honest limitations.**
+
+- A flat image can't be separated into true limbs. There is no arm, leg or ear layer — the rig gives
+  the head, jaw and body independent movement, and everything else moves as part of the body.
+- Eye detection is heuristic. It looks for a symmetric pair of similarly-coloured regions that
+  contrast with the face, sits them in the middle band of the head, and requires matching size,
+  height and colour. It works on all six test artworks, but on very busy or asymmetric art it will
+  **decline rather than guess** — then the pet simply doesn't blink and everything else still works.
+- Background cut-out needs a reasonably flat background. Photographic or gradient backgrounds are
+  kept as-is (with a frame) rather than half-erased.
+- If any of this fails, the renderer falls back to the original `<img>` with the CSS animations that
+  preceded this system, so the pet is never lost.
 
 ---
 

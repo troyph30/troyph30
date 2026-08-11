@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { moodOf, stageIndex, lifeStage } from '../game/engine';
+import { PetRenderer } from '../pet/PetRenderer';
+import type { DriverInputs } from '../pet/animation';
 import type { Floater } from '../hooks/useGame';
 import type { PetAction, SaveData } from '../game/types';
 
@@ -9,6 +11,8 @@ interface PetStageProps {
   speech: string | null;
   floaters: Floater[];
   levelUpBanner: number | null;
+  /** True while the mini-game covers the stage — pauses the render loop. */
+  paused?: boolean;
 }
 
 const FOOD_ICONS = ['🍎', '🌾', '🥕', '🍪'];
@@ -83,67 +87,20 @@ function makeParticles(action: PetAction, sleeping: boolean): Particle[] {
   }
 }
 
-interface ImageInfo {
-  /** True when the artwork has a solid background and wants an in-world frame. */
-  opaque: boolean;
-  /** True for small pixel-art sources, which must not be smoothed when scaled up. */
-  pixelArt: boolean;
-}
-
-/** Inspects the stored image once: transparent corners + pixel-art scale. */
-function useImageInfo(dataUrl: string): ImageInfo {
-  const [info, setInfo] = useState<ImageInfo>({ opaque: true, pixelArt: false });
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!dataUrl) {
-      setInfo({ opaque: false, pixelArt: false });
-      return () => {
-        cancelled = true;
-      };
-    }
-    const img = new Image();
-    img.onload = () => {
-      if (cancelled) return;
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0);
-        const w = canvas.width;
-        const h = canvas.height;
-        const corners = [
-          [1, 1],
-          [w - 2, 1],
-          [1, h - 2],
-          [w - 2, h - 2],
-        ];
-        const anyTransparent = corners.some(([x, y]) => {
-          const px = ctx.getImageData(Math.max(0, x), Math.max(0, y), 1, 1).data;
-          return px[3] < 200;
-        });
-        setInfo({ opaque: !anyTransparent, pixelArt: Math.max(w, h) <= 192 });
-      } catch {
-        setInfo({ opaque: true, pixelArt: false });
-      }
-    };
-    img.onerror = () => !cancelled && setInfo({ opaque: true, pixelArt: false });
-    img.src = dataUrl;
-    return () => {
-      cancelled = true;
-    };
-  }, [dataUrl]);
-
-  return info;
-}
-
-export function PetStage({ save, action, speech, floaters, levelUpBanner }: PetStageProps) {
+export function PetStage({
+  save,
+  action,
+  speech,
+  floaters,
+  levelUpBanner,
+  paused = false,
+}: PetStageProps) {
   const mood = moodOf(save);
   const stage = lifeStage(save);
   const stageIdx = stageIndex(stage);
-  const { opaque: opaqueBackground, pixelArt } = useImageInfo(save.image);
+  // The renderer reports what it found in the artwork so the stage can frame
+  // images that still carry their own background.
+  const [framed, setFramed] = useState(false);
 
   // A new particle burst each time the action changes.
   const [burst, setBurst] = useState(0);
@@ -157,12 +114,32 @@ export function PetStage({ save, action, speech, floaters, levelUpBanner }: PetS
 
   const dirt = save.stats.hygiene < 45 ? Math.min(0.85, (45 - save.stats.hygiene) / 45) : 0;
 
+  // Buckets the stats so a 0.1/second drift doesn't re-sync the driver every tick.
+  const animationInputs = useMemo<DriverInputs>(
+    () => ({
+      action: action === 'levelup' ? 'levelup' : (action as DriverInputs['action']),
+      sleeping: save.sleeping,
+      mood,
+      hunger: Math.round(save.stats.hunger / 5) * 5,
+      energy: Math.round(save.stats.energy / 5) * 5,
+      hygiene: Math.round(save.stats.hygiene / 5) * 5,
+    }),
+    [
+      action,
+      save.sleeping,
+      mood,
+      Math.round(save.stats.hunger / 5),
+      Math.round(save.stats.energy / 5),
+      Math.round(save.stats.hygiene / 5),
+    ],
+  );
+
   return (
     <div className="stage" style={{ ['--dirt' as string]: dirt }}>
       <div className="stage__floor" aria-hidden="true" />
 
       <div
-        className="pet"
+        className={`pet${framed ? ' pet--framed' : ''}`}
         data-action={action}
         data-mood={mood}
         data-stage={stageIdx}
@@ -174,13 +151,15 @@ export function PetStage({ save, action, speech, floaters, levelUpBanner }: PetS
           style={{ ['--aura-color' as string]: AURA_BY_STAGE[stageIdx] }}
         />
         {save.image ? (
-          <img
-            className={`pet__img${opaqueBackground ? ' pet__img--framed' : ''}${
-              pixelArt ? ' pet__img--pixel' : ''
-            }`}
-            src={save.image}
+          <PetRenderer
+            key={save.image.length}
+            image={save.image}
             alt={`${save.name}, your Bulltoshi virtual pet. Mood: ${mood.toLowerCase()}.`}
-            draggable={false}
+            inputs={animationInputs}
+            cutout={save.settings.cutout}
+            reducedMotion={save.settings.reducedMotion}
+            paused={paused}
+            onRigReady={(rig) => setFramed(rig.opaqueBackground && !rig.cutout)}
           />
         ) : (
           <div className="pet__placeholder" role="img" aria-label={`${save.name} has no picture`}>

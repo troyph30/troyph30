@@ -101,6 +101,7 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
               speech={game.speech}
               floaters={game.floaters}
               levelUpBanner={game.levelUpBanner}
+              paused={playing}
             />
             {playing && (
               <MiniGame

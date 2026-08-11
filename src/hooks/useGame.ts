@@ -169,10 +169,15 @@ export function useGame() {
       }
 
       if (levels > 0 && !options.silent) {
-        setLevelUpBanner(draft.level);
-        window.setTimeout(() => setLevelUpBanner(null), 2600);
-        flashAction('levelup', 2200);
-        sound.play('levelup');
+        // The action that earned the level (a feed, say) plays its own
+        // animation first; the celebration lands just after so the two
+        // don't fight over the pet.
+        window.setTimeout(() => {
+          setLevelUpBanner(draft.level);
+          flashAction('levelup', 2200);
+          sound.play('levelup');
+          window.setTimeout(() => setLevelUpBanner(null), 2600);
+        }, 850);
       }
       if (unlocked.length > 0) {
         // Let the action animation play out before the celebration lands.

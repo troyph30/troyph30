@@ -381,6 +381,24 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
 
           <div className="toggle-row">
             <span>
+              <span className="toggle-row__label">Cut Out Background</span>
+              <span className="toggle-row__hint">
+                Lifts your Bull off its background so it stands in the screen. Turn off to show the
+                artwork exactly as uploaded, frame and all.
+              </span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              className="switch"
+              aria-checked={save.settings.cutout}
+              aria-label="Cut out background"
+              onClick={() => toggle('cutout', !save.settings.cutout)}
+            />
+          </div>
+
+          <div className="toggle-row">
+            <span>
               <span className="toggle-row__label">Scanlines</span>
               <span className="toggle-row__hint">Retro CRT texture on the screen.</span>
             </span>
