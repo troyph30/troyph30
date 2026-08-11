@@ -439,11 +439,20 @@ export function useGame() {
         draft.counters.interactions += 1;
       });
 
-      flashAction('clean', 1800);
+      // The bath is a 4s scene, so the pet stays in CLEAN for its duration.
+      flashAction('clean', 4000);
       pushFloater(`+${gainedXp} XP`, 'good');
-      say('so fresh!', 1800);
       sound.play('clean');
-      window.setTimeout(() => sound.play('bubble'), 220);
+      // Beats that land with the water, the foam and the shake-off.
+      const beats: [number, 'bubble' | 'clean' | 'success'][] = [
+        [600, 'bubble'],
+        [1500, 'bubble'],
+        [2300, 'bubble'],
+        [3200, 'clean'],
+        [3750, 'success'],
+      ];
+      for (const [at, name] of beats) window.setTimeout(() => sound.play(name), at);
+      window.setTimeout(() => say('so fresh!', 1800), 3500);
     },
     [flashAction, mutate, pushFloater, pushToast, say],
   );

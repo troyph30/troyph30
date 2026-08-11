@@ -313,7 +313,7 @@ const DURATIONS: Partial<Record<PetAnimationState, number>> = {
   FEED: 700,
   EAT: 2200,
   PLAY: 1900,
-  CLEAN: 1900,
+  CLEAN: 4000,
   WAKE: 1300,
   HAPPY: 1000,
   LEVEL_UP: 2100,
@@ -585,13 +585,27 @@ export class PetAnimationDriver {
       }
 
       case 'CLEAN': {
-        const shakeWindow = clamp01((t - 0.35) / 0.9);
-        pose.wobble += 2.2 + arc(shakeWindow) * 3.4;
-        pose.wobbleSpeed = 7;
-        pose.headTurn += Math.sin(t * Math.PI * 8) * arc(shakeWindow) * 0.55;
-        pose.squash += arc(shakeWindow) * 0.08;
-        pose.blink = Math.max(pose.blink, arc(shakeWindow) * 0.8);
-        pose.bounce -= arc(shakeWindow) * 2.2;
+        // Sits down into the tub, gets scrubbed, then shakes off at 3.2s.
+        const settle = smooth(clamp01(t / 0.6));
+        const scrub = clamp01((t - 0.9) / 1.8);
+        const shake = arc(clamp01((t - 3.1) / 0.7));
+        const dry = smooth(clamp01((t - 3.7) / 0.3));
+
+        pose.bounce += settle * 5 - shake * 3 - dry * 4;
+        pose.squash += settle * 0.06 + shake * 0.07 - dry * 0.05;
+
+        // Being scrubbed: a slow sway with the odd contented wiggle.
+        pose.wobble += scrub > 0 && t < 3 ? 1.1 + Math.max(0, noise(t * 1.6, 21)) * 1.6 : 0;
+        pose.wobbleSpeed = 2.2;
+        pose.headTurn += Math.sin(t * 1.9) * 0.18 * (t < 3 ? 1 : 0);
+        pose.headLift += Math.sin(t * 2.4) * 0.6 * (t < 3 ? 1 : 0);
+        pose.blink = Math.max(pose.blink, t > 0.8 && t < 2.9 ? 0.45 : 0);
+
+        // The shake: fast, whole-body, exactly when the water stops.
+        pose.wobble += shake * 4.2;
+        if (shake > 0.05) pose.wobbleSpeed = 9;
+        pose.headTurn += Math.sin(t * Math.PI * 14) * shake * 0.6;
+        pose.blink = Math.max(pose.blink, shake * 0.9);
         break;
       }
 

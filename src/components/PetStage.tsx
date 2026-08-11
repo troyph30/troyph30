@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { moodOf, stageIndex, lifeStage } from '../game/engine';
 import { PetRenderer } from '../pet/PetRenderer';
+import { BathScene } from './BathScene';
 import type { DriverInputs } from '../pet/animation';
 import type { Floater } from '../hooks/useGame';
 import type { PetAction, SaveData } from '../game/types';
@@ -47,12 +48,13 @@ function makeParticles(action: PetAction, sleeping: boolean): Particle[] {
         delay: i * 0.22,
       }));
     case 'clean':
-      return Array.from({ length: 9 }, (_, i) => ({
+      // A few strays above the tub; the bath scene supplies the rest.
+      return Array.from({ length: 5 }, (_, i) => ({
         id: `b${i}`,
         kind: 'bubble' as const,
-        left: 18 + Math.random() * 64,
-        top: 55 + Math.random() * 25,
-        delay: i * 0.12,
+        left: 20 + Math.random() * 60,
+        top: 22 + Math.random() * 22,
+        delay: 0.9 + i * 0.22,
       }));
     case 'levelup':
       return Array.from({ length: 10 }, (_, i) => ({
@@ -155,6 +157,8 @@ export function PetStage({
           </div>
         )}
       </div>
+
+      {action === 'clean' && <BathScene reducedMotion={save.settings.reducedMotion} />}
 
       <div className="stage__dirt" aria-hidden="true" />
       <div className="stage__night" aria-hidden="true" />

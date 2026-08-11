@@ -1782,6 +1782,349 @@ button {
   letter-spacing: 0.06em;
 }
 
+
+/* ==================================================================== *
+ * Bath scene (CLEAN)
+ * ------------------------------------------------------------------
+ * A whole little bathroom, drawn in phosphor on the LCD. Timeline:
+ *   0.0s tiles + tub rise, shower swings in
+ *   0.6s water on, tub starts filling
+ *   1.5s foam builds, Bull scrubs
+ *   2.7s water off, rinse
+ *   3.2s shake off
+ *   3.8s drain, everything clears
+ * ==================================================================== */
+
+.bath {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--phosphor);
+}
+
+/* The room: square-tiled wall, diamond-tiled floor, and line-drawn fixtures.
+   All of it faint, so it sits behind the tub and well behind the Bull. */
+.bath__room {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: bath-tiles 4s ease-out both;
+}
+
+.bath__wall {
+  position: absolute;
+  inset: 0 0 44% 0;
+  background-image:
+    linear-gradient(rgba(143, 220, 174, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(143, 220, 174, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.bath__floor {
+  position: absolute;
+  inset: 56% 0 0 0;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(143, 220, 174, 0.13) 0 1px, transparent 1px 19px),
+    repeating-linear-gradient(-45deg, rgba(143, 220, 174, 0.13) 0 1px, transparent 1px 19px);
+}
+
+.bath__fixtures {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--phosphor-faint);
+}
+
+/* --- Shower -------------------------------------------------------- */
+
+.bath__shower {
+  position: absolute;
+  top: 0;
+  right: 19%;
+  width: 40px;
+  height: 34px;
+  transform: translateY(-40px);
+  animation: bath-shower-in 4s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.bath__pipe {
+  position: absolute;
+  top: 0;
+  left: 17px;
+  width: 3px;
+  height: 14px;
+  background: var(--phosphor-soft);
+}
+
+.bath__head {
+  position: absolute;
+  top: 12px;
+  left: 4px;
+  width: 30px;
+  height: 6px;
+  background: var(--phosphor);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+}
+
+.bath__spray {
+  position: absolute;
+  top: 19px;
+  left: 6px;
+  width: 32px;
+  /* Ends at the tub rim — water shouldn't fall through the bath. */
+  height: 118px;
+  overflow: hidden;
+}
+
+/* Each jet is a dashed column of falling water. */
+.bath__jet {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background-image: linear-gradient(
+    var(--phosphor) 0 4px,
+    transparent 4px 10px
+  );
+  background-size: 2px 10px;
+  opacity: 0;
+  animation: bath-jet 0.5s linear infinite, bath-jet-window 4s step-end both;
+}
+
+/* --- Tub ----------------------------------------------------------- */
+
+.bath__tub {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 74%;
+  max-width: 210px;
+  height: 34%;
+  transform: translate(-50%, 120%);
+  animation: bath-tub-in 4s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.bath__basin {
+  position: absolute;
+  inset: 4px 0 8px;
+  border: 2px solid var(--phosphor);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  overflow: hidden;
+  background: rgba(10, 19, 16, 0.75);
+}
+
+.bath__rim {
+  position: absolute;
+  top: 0;
+  left: -3px;
+  right: -3px;
+  height: 5px;
+  background: var(--phosphor);
+  border-radius: 3px;
+}
+
+.bath__foot {
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 9px;
+  background: var(--phosphor-soft);
+  clip-path: polygon(0 0, 100% 0, 72% 100%, 28% 100%);
+}
+
+.bath__foot--l { left: 12%; }
+.bath__foot--r { right: 12%; }
+
+.bath__water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(143, 220, 174, 0.28) 0 2px,
+    rgba(143, 220, 174, 0.14) 2px 4px
+  );
+  transform: scaleY(0);
+  transform-origin: bottom;
+  animation: bath-fill 4s ease-in-out both;
+}
+
+.bath__foamline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 44%;
+  height: 10px;
+  opacity: 0;
+  animation: bath-foamline 4s ease-out both;
+}
+
+.bath__foam {
+  position: absolute;
+  bottom: 0;
+  width: var(--foam, 10px);
+  height: var(--foam, 10px);
+  border-radius: 50%;
+  background: var(--phosphor);
+  opacity: 0;
+  animation: bath-foam-pop 4s ease-out both;
+}
+
+/* A rubber duck, because of course. */
+.bath__duck {
+  position: absolute;
+  left: 18%;
+  bottom: 44%;
+  width: 12px;
+  height: 9px;
+  background: var(--brass);
+  clip-path: polygon(0 55%, 22% 30%, 22% 12%, 55% 12%, 62% 30%, 100% 42%, 78% 55%, 100% 100%, 8% 100%);
+  opacity: 0;
+  animation: bath-duck 4s ease-in-out both;
+}
+
+/* --- Atmosphere ---------------------------------------------------- */
+
+.bath__bubble {
+  position: absolute;
+  bottom: 26%;
+  width: var(--size, 6px);
+  height: var(--size, 6px);
+  border: 1px solid var(--phosphor);
+  border-radius: 50%;
+  opacity: 0;
+  animation: bath-bubble 2.1s ease-out infinite, bath-bubble-window 4s step-end both;
+}
+
+.bath__steam {
+  position: absolute;
+  bottom: 38%;
+  width: 3px;
+  height: 26px;
+  background: linear-gradient(var(--phosphor-faint), transparent);
+  opacity: 0;
+  animation: bath-steam 2.4s ease-out infinite, bath-bubble-window 4s step-end both;
+}
+
+/* One clean sparkle at the end. */
+.bath__shine {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  background: var(--phosphor);
+  box-shadow:
+    -7px 0 0 var(--phosphor), 7px 0 0 var(--phosphor),
+    0 -7px 0 var(--phosphor), 0 7px 0 var(--phosphor);
+  opacity: 0;
+  animation: bath-shine 4s ease-out both;
+}
+
+@keyframes bath-tiles {
+  0% { opacity: 0; }
+  8%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes bath-shower-in {
+  0% { transform: translateY(-40px); }
+  12%, 70% { transform: translateY(0); }
+  88%, 100% { transform: translateY(-40px); }
+}
+
+@keyframes bath-tub-in {
+  0% { transform: translate(-50%, 120%); }
+  14%, 88% { transform: translate(-50%, 0); }
+  100% { transform: translate(-50%, 120%); }
+}
+
+@keyframes bath-jet {
+  from { background-position-y: 0; }
+  to { background-position-y: 10px; }
+}
+
+/* Water runs from 0.6s to 2.7s only. */
+@keyframes bath-jet-window {
+  0%, 14% { opacity: 0; }
+  15%, 66% { opacity: 1; }
+  67%, 100% { opacity: 0; }
+}
+
+@keyframes bath-fill {
+  0%, 12% { transform: scaleY(0); }
+  62% { transform: scaleY(0.52); }
+  80% { transform: scaleY(0.5); }
+  96%, 100% { transform: scaleY(0); }
+}
+
+@keyframes bath-foamline {
+  0%, 34% { opacity: 0; }
+  42%, 80% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes bath-foam-pop {
+  0%, 34% { opacity: 0; transform: scale(0.2); }
+  44% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; transform: scale(1) translateY(-1px); }
+  92%, 100% { opacity: 0; transform: scale(0.3); }
+}
+
+@keyframes bath-duck {
+  0%, 30% { opacity: 0; transform: translateY(6px); }
+  40% { opacity: 1; transform: translateY(0); }
+  55% { transform: translate(6px, -2px) rotate(-6deg); }
+  70% { transform: translate(-4px, 0) rotate(5deg); }
+  84% { opacity: 1; transform: translateY(0); }
+  95%, 100% { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes bath-bubble {
+  0% { opacity: 0; transform: translateY(10px) scale(0.5); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-70px) scale(1.15); }
+}
+
+@keyframes bath-bubble-window {
+  0%, 18% { opacity: 0; }
+  19%, 84% { opacity: 1; }
+  85%, 100% { opacity: 0; }
+}
+
+@keyframes bath-steam {
+  0% { opacity: 0; transform: translateY(6px) scaleY(0.6); }
+  35% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-34px) scaleY(1.3); }
+}
+
+@keyframes bath-shine {
+  0%, 86% { opacity: 0; transform: scale(0.4); }
+  92% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(0.6); }
+}
+
+/* Reduced motion: show the middle of the bath and hold it. */
+.bath--still * {
+  animation: none !important;
+}
+
+.bath--still .bath__tiles,
+.bath--still .bath__foamline,
+.bath--still .bath__duck { opacity: 1; }
+
+.bath--still .bath__shower { transform: translateY(0); }
+.bath--still .bath__tub { transform: translate(-50%, 0); }
+.bath--still .bath__water { transform: scaleY(0.5); }
+.bath--still .bath__foam { opacity: 1; transform: scale(1); }
+.bath--still .bath__jet { opacity: 1; }
+
 /* ==================================================================== *
  * Motion
  * ==================================================================== */
