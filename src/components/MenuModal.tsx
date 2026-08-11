@@ -5,6 +5,7 @@ import { MAX_NAME_LENGTH } from '../game/constants';
 import { dayNumber, formatDay, levelProgress, lifeStage, moodOf } from '../game/engine';
 import { ImageError, processImageFile } from '../game/image';
 import { ITEMS, ITEM_ORDER, SHOP_ORDER } from '../game/items';
+import { LOCATIONS, LOCATION_ORDER, type LocationId } from '../game/locations';
 import { fitImageForStorage, importSaveFile } from '../game/storage';
 import type { GameApi } from '../hooks/useGame';
 import type { ItemId, SaveData, Settings } from '../game/types';
@@ -36,8 +37,15 @@ const ACH_ICON: Record<string, IconName> = {
   arcadeAce: 'ball',
 };
 
+const LOCATION_ICON: Record<LocationId, IconName> = {
+  HOME: 'house',
+  SCHOOL: 'school',
+  PARK: 'tree',
+};
+
 type View =
   | 'root'
+  | 'travel'
   | 'status'
   | 'rename'
   | 'inventory'
@@ -55,6 +63,7 @@ interface MenuModalProps {
 
 const TITLES: Record<View, string> = {
   root: 'Menu',
+  travel: 'Travel',
   status: 'Pet Status',
   rename: 'Rename Pet',
   inventory: 'Inventory',
@@ -189,6 +198,7 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
         <div className="menu-list">
           {(
             [
+              ['travel', 'globe', 'Travel'],
               ['status', 'chart', 'Pet Status'],
               ['rename', 'tag', 'Rename Pet'],
               ['inventory', 'bag', 'Inventory'],
@@ -213,11 +223,49 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
         </div>
       )}
 
+      {view === 'travel' && (
+        <>
+          <p className="note">
+            Where should {save.name.toUpperCase()} go? Stats keep ticking wherever you are, and the
+            keys change to suit the place.
+          </p>
+          <div className="menu-list">
+            {LOCATION_ORDER.map((id) => {
+              const place = LOCATIONS[id];
+              const here = save.location === id;
+              return (
+                <button
+                  type="button"
+                  key={id}
+                  className={`travel-option${here ? ' travel-option--here' : ''}`}
+                  disabled={here || save.sleeping}
+                  onClick={() => {
+                    game.travelTo(id);
+                    onClose();
+                  }}
+                >
+                  <Icon name={LOCATION_ICON[id]} size={16} className="travel-option__icon" />
+                  <span className="travel-option__text">
+                    <span className="travel-option__name">{place.label.toUpperCase()}</span>
+                    <span className="travel-option__blurb">{place.blurb}</span>
+                  </span>
+                  <span className="travel-option__state">{here ? 'HERE' : 'GO'}</span>
+                </button>
+              );
+            })}
+          </div>
+          {save.sleeping && (
+            <p className="note">Your bull is asleep. Wake it up before going anywhere.</p>
+          )}
+        </>
+      )}
+
       {view === 'status' && (
         <div className="readout">
           {(
             [
               ['NAME', save.name.toUpperCase()],
+              ['WHERE', LOCATIONS[save.location].label.toUpperCase()],
               ['STAGE', lifeStage(save)],
               ['AGE', formatDay(dayNumber(save))],
               ['MOOD', save.sleeping ? 'SLEEPING' : moodOf(save)],
@@ -229,9 +277,11 @@ export function MenuModal({ game, save, onClose }: MenuModalProps) {
               ['ENERGY', `${Math.round(save.stats.energy)}`],
               ['HAPPINESS', `${Math.round(save.stats.happiness)}`],
               ['HYGIENE', `${Math.round(save.stats.hygiene)}`],
+              ['INTELLIGENCE', `${save.intelligence}`],
               ['FEEDS', `${save.counters.feeds}`],
               ['PLAYS', `${save.counters.plays}`],
               ['CLEANS', `${save.counters.cleans}`],
+              ['STUDIES', `${save.counters.studies}`],
               ['BEST SCORE', `${save.counters.bestMiniGameScore}`],
             ] as [string, string][]
           ).map(([label, value]) => (

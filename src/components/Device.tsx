@@ -3,6 +3,7 @@ import { sound } from '../audio/sound';
 import { FREE_SNACK, PLAY_ENERGY_COST } from '../game/constants';
 import { dayNumber, formatDay, levelProgress, lifeStage, moodOf } from '../game/engine';
 import { ITEMS, ITEM_ORDER, isFoodItem } from '../game/items';
+import { LOCATIONS } from '../game/locations';
 import type { GameApi } from '../hooks/useGame';
 import type { ItemId, SaveData } from '../game/types';
 import { DeviceShell } from './DeviceShell';
@@ -49,6 +50,10 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
     [save.inventory],
   );
 
+  const atSchool = save.location === 'SCHOOL';
+  // A friend in the park turns PLAY into playing *together*.
+  const hasFriend = Boolean(game.friend) && save.location === 'PARK';
+
   const startPlay = () => {
     if (save.sleeping) {
       game.pushToast('Bull is asleep', 'info', 'Wake it up first.');
@@ -58,6 +63,10 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
     if (save.stats.energy < PLAY_ENERGY_COST) {
       game.pushToast('Too tired to play', 'info', 'Try a nap or an energy drink.');
       sound.play('error');
+      return;
+    }
+    if (hasFriend) {
+      game.socialise();
       return;
     }
     sound.play('play');
@@ -97,7 +106,7 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
             {save.sleeping ? 'ASLEEP' : mood}
           </span>
           <span className="hud__meta">
-            {stage} · {save.streak}D
+            {LOCATIONS[save.location].label.toUpperCase()} · {stage}
           </span>
         </span>
       </div>
@@ -109,6 +118,8 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
           speech={game.speech}
           floaters={game.floaters}
           levelUpBanner={game.levelUpBanner}
+          friend={game.friend}
+          travelling={game.travelling}
           paused={playing}
         />
         {playing && (
@@ -131,14 +142,31 @@ export function Device({ game, save, onOpenMenu, playing, setPlaying }: DevicePr
   const controls = (
     <>
       <div className="keys">
-        <button type="button" className="key" data-key="feed" onClick={handleFeedPress}>
-          <Icon name="apple" size={16} />
-          <span className="key__label">Feed</span>
-          <span className="key__chip" aria-hidden="true" />
-        </button>
+        {/* At school the first key becomes STUDY — no snacks in class. */}
+        {atSchool ? (
+          <button
+            type="button"
+            className="key"
+            data-key="study"
+            onClick={() => {
+              sound.play('click');
+              game.study();
+            }}
+          >
+            <Icon name="book" size={16} />
+            <span className="key__label">Study</span>
+            <span className="key__chip" aria-hidden="true" />
+          </button>
+        ) : (
+          <button type="button" className="key" data-key="feed" onClick={handleFeedPress}>
+            <Icon name="apple" size={16} />
+            <span className="key__label">Feed</span>
+            <span className="key__chip" aria-hidden="true" />
+          </button>
+        )}
         <button type="button" className="key" data-key="play" onClick={startPlay}>
-          <Icon name="ball" size={16} />
-          <span className="key__label">Play</span>
+          <Icon name={hasFriend ? 'heart' : 'ball'} size={16} />
+          <span className="key__label">{hasFriend ? 'Friend' : 'Play'}</span>
           <span className="key__chip" aria-hidden="true" />
         </button>
         <button

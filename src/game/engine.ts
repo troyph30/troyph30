@@ -55,6 +55,8 @@ export function createNewPet(name: string, image: string): SaveData {
     streak: 1,
     stats: { ...DEFAULT_STATS },
     sleeping: false,
+    location: 'HOME',
+    intelligence: 0,
     xp: 0,
     level: 1,
     coins: 25,
@@ -68,6 +70,8 @@ export function createNewPet(name: string, image: string): SaveData {
       interactions: 0,
       bestMiniGameScore: 0,
       coinsEarned: 0,
+      studies: 0,
+      socials: 0,
     },
     settings: {
       sound: true,

@@ -20,6 +20,15 @@ import {
 import { RANDOM_EVENT_CHANCE_PER_TICK, idleLine, rollRandomEvent } from '../game/events';
 import { ITEMS } from '../game/items';
 import {
+  FRIEND_COATS,
+  FRIEND_SPAWN_CHANCE_PER_TICK,
+  FRIEND_VISIT_MS,
+  LOCATIONS,
+  SOCIALISE,
+  STUDY,
+  type LocationId,
+} from '../game/locations';
+import {
   clearSave,
   exportSaveFile,
   loadSave,
@@ -53,6 +62,13 @@ export interface Floater {
   x: number;
 }
 
+/** A bull that wanders into the park for a while. Transient — never saved. */
+export interface Friend {
+  coat: (typeof FRIEND_COATS)[number];
+  /** Timestamp it leaves. */
+  until: number;
+}
+
 let uid = 0;
 const nextId = () => ++uid;
 
@@ -80,6 +96,8 @@ export function useGame() {
   const [dailyReward, setDailyReward] = useState<DailyReward | null>(null);
   const [levelUpBanner, setLevelUpBanner] = useState<number | null>(null);
   const [achievementQueue, setAchievementQueue] = useState<AchievementDef[]>([]);
+  const [friend, setFriend] = useState<Friend | null>(null);
+  const [travelling, setTravelling] = useState(false);
 
   const saveRef = useRef<SaveData | null>(null);
   const dirtyRef = useRef(false);
@@ -87,6 +105,13 @@ export function useGame() {
   const actionTimerRef = useRef<number | null>(null);
   const speechTimerRef = useRef<number | null>(null);
   const storageOkRef = useRef(true);
+  const friendRef = useRef<Friend | null>(null);
+  const travelTimersRef = useRef<number[]>([]);
+
+  const setFriendState = useCallback((next: Friend | null) => {
+    friendRef.current = next;
+    setFriend(next);
+  }, []);
 
   /* ---------------------------------------------------------------- *
    * Feedback helpers
@@ -243,6 +268,25 @@ export function useGame() {
         eventToast = { text: event.text, detail: event.detail };
       }
 
+      // Park friends: one wanders in now and then, stays half a minute, leaves.
+      const now = Date.now();
+      const visitor = friendRef.current;
+      if (draft.location !== 'PARK' || draft.sleeping) {
+        if (visitor) setFriendState(null);
+      } else if (visitor) {
+        if (now >= visitor.until) {
+          setFriendState(null);
+          say('bye bye!', 2200);
+        }
+      } else if (Math.random() < FRIEND_SPAWN_CHANCE_PER_TICK) {
+        setFriendState({
+          coat: FRIEND_COATS[Math.floor(Math.random() * FRIEND_COATS.length)],
+          until: now + FRIEND_VISIT_MS,
+        });
+        pushToast('A friend came by!', 'good', 'Press PLAY to hang out — they stay 30s.');
+        sound.play('notify');
+      }
+
       const levels = resolveLevelUps(draft);
       const unlocked = evaluateAchievements(draft);
       saveRef.current = draft;
@@ -269,7 +313,7 @@ export function useGame() {
 
     return () => window.clearInterval(timer);
     // Only the presence of a save matters; the interval reads through the ref.
-  }, [save !== null, flashAction, persist, pushFloater, pushToast]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [save !== null, flashAction, persist, pushFloater, pushToast, say, setFriendState]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Catch up whenever the tab comes back or is about to go away. */
   useEffect(() => {
@@ -329,6 +373,7 @@ export function useGame() {
     () => () => {
       if (actionTimerRef.current) window.clearTimeout(actionTimerRef.current);
       if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
+      for (const id of travelTimersRef.current) window.clearTimeout(id);
     },
     [],
   );
@@ -537,6 +582,119 @@ export function useGame() {
     }
   }, [flashAction, mutate, say]);
 
+  /* ---------------------------------------------------------------- *
+   * The world: travelling, school, the park
+   * ---------------------------------------------------------------- */
+
+  /**
+   * Walks the Bull to another place. The screen fades out, the scene is
+   * swapped at the darkest point, then it fades back in — so the change of
+   * place reads as a journey rather than a jump cut.
+   */
+  const travelTo = useCallback(
+    (id: LocationId) => {
+      const current = saveRef.current;
+      if (!current || current.location === id) return;
+      if (current.sleeping) {
+        pushToast('Your bull is asleep.', 'info', 'Wake it up first.');
+        sound.play('error');
+        return;
+      }
+      if (travelTimersRef.current.length > 0) return; // already on the way
+
+      setTravelling(true);
+      sound.play('select');
+
+      travelTimersRef.current = [
+        window.setTimeout(() => {
+          mutate((draft) => {
+            draft.location = id;
+          });
+          setFriendState(null);
+          say(LOCATIONS[id].arrival, 2600);
+        }, 300),
+        window.setTimeout(() => {
+          travelTimersRef.current = [];
+          setTravelling(false);
+        }, 700),
+      ];
+    },
+    [mutate, pushToast, say, setFriendState],
+  );
+
+  /** School's answer to feeding: costs a lot of energy, buys intelligence. */
+  const study = useCallback(() => {
+    const current = saveRef.current;
+    if (!current) return;
+    if (current.sleeping) {
+      pushToast('Your bull is asleep.', 'info', 'Wake it up first.');
+      sound.play('error');
+      return;
+    }
+    if (current.location !== 'SCHOOL') {
+      pushToast('Studying happens at school.', 'info', 'Travel there from the menu.');
+      sound.play('error');
+      return;
+    }
+    if (current.stats.energy < 12) {
+      pushToast('Too tired to study.', 'info', 'A nap or an energy drink would help.');
+      say('so sleepy...', 2200);
+      sound.play('error');
+      return;
+    }
+
+    mutate((draft) => {
+      applyStats(draft, {
+        energy: STUDY.energy,
+        happiness: STUDY.happiness,
+        hunger: STUDY.hunger,
+      });
+      draft.intelligence += STUDY.intelligence;
+      draft.xp += STUDY.xp;
+      draft.coins += STUDY.coins;
+      draft.counters.coinsEarned += STUDY.coins;
+      draft.counters.studies += 1;
+      draft.counters.interactions += 1;
+    });
+
+    flashAction('study', 2400);
+    pushFloater(`+${STUDY.xp} XP`, 'good');
+    pushFloater(`INT ${current.intelligence + STUDY.intelligence}`, 'info');
+    say(Math.random() > 0.5 ? 'hmm...' : 'i get it!', 2400);
+    sound.play('click');
+    window.setTimeout(() => sound.play('select'), 600);
+    window.setTimeout(() => sound.play('success'), 1500);
+  }, [flashAction, mutate, pushFloater, pushToast, say]);
+
+  /** Play with the friend visiting the park — both bulls bounce together. */
+  const socialise = useCallback(() => {
+    const current = saveRef.current;
+    if (!current) return;
+    if (current.sleeping || !friendRef.current) return;
+
+    mutate((draft) => {
+      applyStats(draft, {
+        happiness: SOCIALISE.happiness,
+        energy: SOCIALISE.energy,
+        hunger: -2,
+      });
+      draft.xp += SOCIALISE.xp;
+      draft.coins += SOCIALISE.coins;
+      draft.counters.coinsEarned += SOCIALISE.coins;
+      draft.counters.plays += 1;
+      draft.counters.socials += 1;
+      draft.counters.interactions += 1;
+    });
+
+    flashAction('social', 2600);
+    pushFloater(`+${SOCIALISE.xp} XP`, 'good');
+    pushToast('BEST FRIENDS!', 'good', `+${SOCIALISE.happiness} happiness`);
+    say('friend!!', 2600);
+    sound.play('play');
+    window.setTimeout(() => sound.play('pop'), 500);
+    window.setTimeout(() => sound.play('success'), 1100);
+  }, [flashAction, mutate, pushFloater, pushToast, say]);
+
   const rename = useCallback(
     (name: string) => {
       const clean = name.trim().slice(0, MAX_NAME_LENGTH);
@@ -610,12 +768,13 @@ export function useGame() {
     clearSave();
     saveRef.current = null;
     setSave(null);
+    setFriendState(null);
     setOfflineReport(null);
     setDailyReward(null);
     setAchievementQueue([]);
     setSpeech(null);
     sound.play('back');
-  }, []);
+  }, [setFriendState]);
 
   const replaceSave = useCallback(
     (incoming: SaveData) => {
@@ -663,12 +822,17 @@ export function useGame() {
     levelUpBanner,
     achievement: achievementQueue[0] ?? null,
     canPlay,
+    friend,
+    travelling,
     createPet,
     feed,
     clean,
     completeMiniGame,
     playWithToy,
     toggleSleep,
+    travelTo,
+    study,
+    socialise,
     rename,
     updateImage,
     buyItem,

@@ -3,6 +3,10 @@
  * Everything here is serialisable — the whole save file is one `SaveData`.
  */
 
+import type { LocationId } from './locations';
+
+export type { LocationId };
+
 export type StatKey = 'hunger' | 'energy' | 'happiness' | 'hygiene';
 
 export type Stats = Record<StatKey, number>;
@@ -76,10 +80,27 @@ export interface Counters {
   interactions: number;
   bestMiniGameScore: number;
   coinsEarned: number;
+  /** Study sessions completed at school. */
+  studies: number;
+  /** Times the Bull has played with a friend in the park. */
+  socials: number;
 }
 
-/** The pet's transient reaction — drives the sprite animation layer. */
-export type PetAction = 'idle' | 'eat' | 'play' | 'clean' | 'sleep' | 'happy' | 'sad' | 'levelup';
+/**
+ * The pet's transient reaction — drives the sprite animation layer.
+ * `social` is a park-only variant of `play` shared with a visiting friend.
+ */
+export type PetAction =
+  | 'idle'
+  | 'eat'
+  | 'play'
+  | 'clean'
+  | 'sleep'
+  | 'happy'
+  | 'sad'
+  | 'levelup'
+  | 'study'
+  | 'social';
 
 export interface SaveData {
   /** Save schema version, for future migrations. */
@@ -95,6 +116,13 @@ export interface SaveData {
   streak: number;
   stats: Stats;
   sleeping: boolean;
+  /** Where the Bull currently is in the world. */
+  location: LocationId;
+  /**
+   * Hidden stat earned by studying at school. It never decays and isn't one
+   * of the four meters, so it can only go up.
+   */
+  intelligence: number;
   xp: number;
   level: number;
   coins: number;

@@ -2,6 +2,7 @@ import { SAVE_KEY, SAVE_VERSION, STAT_KEYS } from './constants';
 import { clamp, createNewPet } from './engine';
 import { downscaleLossless } from './image';
 import { ITEMS } from './items';
+import { isLocationId } from './locations';
 import type { ItemId, SaveData, Settings } from './types';
 
 export type StorageStatus = 'ok' | 'unavailable' | 'full' | 'corrupt';
@@ -59,6 +60,9 @@ export function normaliseSave(input: unknown): SaveData | null {
     lastLoginDate: str(raw.lastLoginDate, base.lastLoginDate),
     streak: Math.max(1, Math.floor(num(raw.streak, 1))),
     sleeping: bool(raw.sleeping, false),
+    // Saves written before the world existed have no location at all.
+    location: isLocationId(raw.location) ? raw.location : 'HOME',
+    intelligence: Math.max(0, Math.floor(num(raw.intelligence, 0))),
     xp: Math.max(0, Math.floor(num(raw.xp, 0))),
     level: Math.max(1, Math.floor(num(raw.level, 1))),
     coins: Math.max(0, Math.floor(num(raw.coins, 0))),

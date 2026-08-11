@@ -52,6 +52,7 @@ No environment variables. No API keys. No paid services. `dist/` is a plain stat
     │   ├── image.ts            # Client-side image validation + downscaling
     │   ├── items.ts            # Inventory / shop item definitions
     │   ├── achievements.ts     # Achievement definitions + unlock checks
+    │   ├── locations.ts        # The world map: home / school / park, and where things stand
     │   └── events.ts           # Random events + idle chatter lines
     ├── pet/                    # The living-pet animation system
     │   ├── rig.ts              # One-time artwork analysis (subject, head, eyes, cutout)
@@ -62,7 +63,7 @@ No environment variables. No API keys. No paid services. `dist/` is a plain stat
     │   └── useGame.ts          # The one place game state is mutated
     ├── components/
     │   ├── DeviceShell.tsx     # The physical case every screen renders inside
-    │   ├── Room.tsx            # Pastel pixel rooms: bedroom, kitchen, bathroom, playroom
+    │   ├── Room.tsx            # Pastel pixel scenes: bedroom, kitchen, bathroom, playroom, school, park
     │   ├── BathScene.tsx       # The tub, shower, water and foam for CLEAN
     │   ├── Icon.tsx            # Hand-plotted 12x12 pixel icon set (no emoji)
     │   ├── BootScreen.tsx      # Power-on self test
@@ -88,6 +89,9 @@ No environment variables. No API keys. No paid services. `dist/` is a plain stat
 | --- | --- |
 | **Stats** | Hunger, Energy, Happiness, Hygiene (0–100), drifting in real time |
 | **Actions** | Feed (free hay or inventory food), Play (mini-game), Clean, Sleep/Wake |
+| **World** | Travel between Home, School and Park — the scene, the walking range and the keys all change |
+| **School** | STUDY replaces FEED: Intelligence + XP up, Energy down twice as fast. A teacher bull watches from her desk |
+| **Park** | Wide grass to roam, a higher PLAY jump, and friend bulls that wander in for 30 seconds |
 | **Moods** | Ecstatic, Happy, Normal, Bored, Sad, Sick, Sleepy — derived from stats |
 | **Life stages** | Baby Bull → Young Bull → Bull → Legendary Bull (size + aura change, art never does) |
 | **Progression** | XP, levels, Bull Coins, 12 achievements, daily bonus, day streak |
@@ -108,8 +112,9 @@ value outside this game.
 Everything lives in **one `localStorage` key**: `bulltoshi-tamapet:save:v1`.
 
 The save is a single JSON object (`SaveData` in `src/game/types.ts`) holding the pet name, the
-image data URL, creation time, `lastUpdated` timestamp, the four stats, sleeping flag, XP, level,
-coins, inventory, achievements, counters, streak/last-login date, and settings.
+image data URL, creation time, `lastUpdated` timestamp, the four stats, sleeping flag, current
+location, intelligence, XP, level, coins, inventory, achievements, counters, streak/last-login
+date, and settings.
 
 - **Writes:** every player action saves immediately; passive stat drift is throttled to one write
   per 15s, plus a write when the tab is hidden or closed (`visibilitychange` / `pagehide`).
@@ -118,7 +123,7 @@ coins, inventory, achievements, counters, streak/last-login date, and settings.
   away leaves a hungry, sad bull — never a dead one. Sleeping pets recover energy while away.
 - **Robustness:** unreadable JSON is discarded with a friendly message; partially-invalid saves are
   repaired field-by-field (`normaliseSave`) rather than thrown away; future-dated timestamps are
-  clamped. If `localStorage` is unavailable (private mode, blocked cookies) the game still runs for
+  clamped; a save written before the world existed simply comes back home with 0 intelligence. If `localStorage` is unavailable (private mode, blocked cookies) the game still runs for
   the session and says so. If the quota is full, the save is retried without the image, and the
   player is told.
 - **Reset** requires a confirmation screen. **Export/Import** (Menu → Settings) writes/reads a
@@ -171,11 +176,43 @@ small smile. Horns, hats, markings and colour scheme survive; the detail does no
 point. It is **a display style, not an edit**: the original file stays byte-identical in the save,
 and Menu → Settings → 8-Bit Pet switches back to the untouched artwork at any time.
 
-**Rooms (`src/components/Room.tsx`).** The Bull lives in a pastel pixel home drawn as SVG on a
-64×54 grid with `crispEdges`. The room follows what it's doing — kitchen to eat, bathroom to wash,
-playroom to play, bedroom otherwise, with night falling over the whole room when it sleeps. The
-bath is a full scene: the shower swings in, the tub fills, foam builds, the Bull scrubs and shakes
-off, then it all drains.
+**Scenes (`src/components/Room.tsx`).** The Bull lives in a pastel pixel world drawn as SVG on a
+64×54 grid with `crispEdges`. At home the scene follows what it's doing — kitchen to eat, bathroom
+to wash, playroom to play, bedroom otherwise, with night falling over the whole room when it
+sleeps. The bath is a full scene: the shower swings in, the tub fills, foam builds, the Bull
+scrubs and shakes off, then it all drains.
+
+**Placement (`src/game/locations.ts`).** The grid is stretched to fill the stage exactly
+(`preserveAspectRatio="none"`), so a point in the artwork always lands on the same stage
+percentage:
+
+```
+x% = svgX / 64 * 100          y% = (54 - svgY) / 54 * 100
+```
+
+That one rule is what lets the Bull stand on the rug, climb onto the mattress, meet a friend on
+the grass, or hold a book beside a desk on every screen size — the stage's aspect ratio only
+varies between about 1.17 and 1.29 against the 1.185 the grid is drawn at, so the stretch stays
+under 9% and the pixel art still reads as square.
+
+Each location declares where the Bull stands, how far it may wander, and (at home) where the bed
+is. Travelling fades the screen down, swaps the scene at the darkest point and fades back up. Idle
+wandering picks a new spot inside the location's bounds every few seconds — every 3–7s in the park,
+every 8–16s in a classroom — and the Bull walks there over 1.6s.
+
+**Sleeping.** Press SLEEP at home and the Bull walks to the bed over 0.5s, tips onto its side,
+shrinks into the mattress and has a purple blanket drawn over its legs; the Zs drift up from over
+its body. Waking walks it back to the middle of the rug, standing. Asleep anywhere without a bed,
+it just curls up where it stands.
+
+**Other characters.** The teacher is a static pixel bull with glasses, drawn straight into the
+classroom art. Park friends are the same sprite in a random coat, spawned by the heartbeat with a
+5% chance per second and gone after 30 seconds — they live in React state only and are never
+saved. While one is around, PLAY becomes FRIEND: both bulls bounce together and Happiness jumps 26
+points instead of opening the mini-game.
+
+The schoolbook the Bull carries is drawn **over** the stage as its own sprite, tracking the Bull's
+walk. As with everything else here, the uploaded artwork is never altered.
 
 ---
 

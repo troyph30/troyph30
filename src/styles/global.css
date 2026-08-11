@@ -460,11 +460,8 @@ button {
   position: relative;
   z-index: 4;
   min-height: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  /* The Bull stands on the floor of the room, which starts ~61% down. */
-  padding-bottom: 12%;
+  /* Everything on the stage is placed by percentage against the room art,
+     which is stretched to fill this box exactly. See src/game/locations.ts. */
   overflow: hidden;
 }
 
@@ -479,13 +476,39 @@ button {
   filter: blur(1px);
 }
 
+/* The Bull stands wherever the game puts it: `--pet-x` across the stage,
+   `--pet-y` up from the floor. Both are pinned to the room artwork, so the
+   rug, the bed and the desk line up on every screen. */
 .pet {
-  position: relative;
+  position: absolute;
+  left: var(--pet-x, 50%);
+  bottom: var(--pet-y, 13%);
   width: 44%;
   max-width: 150px;
   max-height: 82%;
   z-index: 4;
   filter: drop-shadow(0 3px 0 rgba(90, 70, 130, 0.22));
+  transform-origin: 50% 100%;
+  transform: translateX(-50%);
+  transition:
+    left var(--pet-move, 500ms) cubic-bezier(0.42, 0, 0.4, 1),
+    bottom var(--pet-move, 500ms) cubic-bezier(0.42, 0, 0.4, 1),
+    transform 500ms cubic-bezier(0.34, 0.2, 0.3, 1);
+}
+
+/* Lying down: the Bull tips over onto its side, feet where it was standing,
+   and shrinks a little so it settles into the mattress. */
+.pet[data-pose='bed'] {
+  transform: translateX(-50%) rotate(-80deg) scale(0.68);
+}
+
+/* Asleep somewhere without a bed — it just curls up on the floor. */
+.pet[data-pose='lying'] {
+  transform: translateX(-50%) rotate(-80deg) scale(0.62);
+}
+
+.pet__body {
+  width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -496,6 +519,36 @@ button {
   max-height: 100%;
   width: auto;
   max-width: 100%;
+}
+
+/* --- Hops ----------------------------------------------------------
+   The character animation itself lives in the canvas; this is only the
+   whole-body hop that PLAY adds on top. Outdoors there's room to jump
+   properly, so the park (and playing with a friend) bounces higher. */
+
+@keyframes pet-hop {
+  0%, 100% { transform: translateY(0); }
+  24% { transform: translateY(-9%); }
+  46% { transform: translateY(0); }
+  64% { transform: translateY(-4%); }
+  82% { transform: translateY(0); }
+}
+
+@keyframes pet-hop-high {
+  0%, 100% { transform: translateY(0); }
+  22% { transform: translateY(-24%); }
+  44% { transform: translateY(0); }
+  62% { transform: translateY(-14%); }
+  80% { transform: translateY(0); }
+}
+
+.stage[data-reduced='false'] .pet[data-action='play'] .pet__body {
+  animation: pet-hop 900ms ease-out 2;
+}
+
+.stage[data-reduced='false'][data-location='PARK'] .pet[data-action='play'] .pet__body,
+.stage[data-reduced='false'] .pet[data-action='social'] .pet__body {
+  animation: pet-hop-high 820ms ease-out 3;
 }
 
 /* Small, so the room around it reads. It grows a little with each stage. */
@@ -545,6 +598,109 @@ button {
   text-align: center;
   line-height: 2;
   padding: 8px;
+}
+
+/* A blanket pulled over the Bull once it's in bed. Same purple as the bed
+   frame, laid across its body so only the head stays out. */
+.stage__blanket {
+  position: absolute;
+  /* Covers the foot of the bed — its head stays out at the pillow end. */
+  left: 74%;
+  right: 0;
+  bottom: 13%;
+  height: 21%;
+  z-index: 5;
+  pointer-events: none;
+  background: #b79ef2;
+  box-shadow:
+    inset 0 4px 0 #cbb8f8,
+    inset 0 -4px 0 #9a7fd8,
+    inset 4px 0 0 #a68cea;
+  animation: blanket-in 420ms 260ms ease-out both;
+}
+
+@keyframes blanket-in {
+  from { transform: translateY(120%); }
+  to { transform: translateY(0); }
+}
+
+/* Something the Bull is holding — walks along with it. */
+.prop {
+  position: absolute;
+  left: var(--prop-x, 30%);
+  bottom: var(--prop-y, 18%);
+  width: 13%;
+  max-width: 44px;
+  z-index: 5;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 0 rgba(90, 70, 130, 0.22));
+  transition:
+    left var(--pet-move, 500ms) cubic-bezier(0.42, 0, 0.4, 1),
+    bottom var(--pet-move, 500ms) cubic-bezier(0.42, 0, 0.4, 1);
+}
+
+.prop__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Held up and read while studying. */
+@keyframes prop-read {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-16%) rotate(-6deg); }
+  60% { transform: translateY(-10%) rotate(4deg); }
+}
+
+.stage[data-reduced='false'] .prop[data-action='study'] .prop__svg {
+  animation: prop-read 1200ms ease-in-out 2;
+}
+
+/* --- Other characters ---------------------------------------------- */
+
+.npc {
+  position: absolute;
+  left: var(--npc-x, 70%);
+  bottom: var(--npc-y, 13%);
+  width: 22%;
+  max-width: 74px;
+  z-index: 3;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 0 rgba(90, 70, 130, 0.22));
+  animation: npc-arrive 420ms ease-out both;
+}
+
+.npc__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+
+@keyframes npc-arrive {
+  from { opacity: 0; transform: translate(-50%, 30%); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* The friend bounces along when the two of them play together. */
+.stage[data-reduced='false'] .npc[data-action='social'] .npc__svg {
+  animation: pet-hop-high 820ms 120ms ease-out 3;
+}
+
+/* The screen dips while the Bull walks somewhere new. */
+.stage__travel {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  background: #2a2350;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.stage__travel[data-on='true'] {
+  opacity: 1;
 }
 
 /* Grime builds up as hygiene drops — drawn as LCD dots, not a texture. */
@@ -1360,6 +1516,64 @@ button {
 .menu-item:hover { background: #333840; }
 .menu-item__chevron { color: var(--ink-faint); }
 .menu-item--danger { color: #e4826a; }
+
+/* Travel: one row per place, with the current one called out. */
+.travel-option {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 10px;
+  background: var(--case-hi);
+  border: none;
+  border-left: 3px solid transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--tap);
+}
+
+.travel-option:hover:not(:disabled) { background: #333840; }
+
+.travel-option:disabled {
+  cursor: default;
+}
+
+.travel-option--here {
+  border-left-color: var(--meter-fill, #8fdcae);
+  background: var(--case-lo);
+}
+
+.travel-option__icon { color: var(--ink-faint); }
+.travel-option--here .travel-option__icon { color: var(--meter-fill, #8fdcae); }
+
+.travel-option__text {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.travel-option__name {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+}
+
+.travel-option__blurb {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.travel-option__state {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+
+.travel-option--here .travel-option__state { color: var(--meter-fill, #8fdcae); }
 
 /* Data readout */
 .readout {
